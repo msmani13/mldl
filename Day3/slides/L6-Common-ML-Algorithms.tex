@@ -1,156 +1,533 @@
 %% ================================================================
-%% MMTTP Teacher Training 2026 -- Day 3, Lecture 6
-%% Basic Introduction to Common Machine Learning Algorithms
-%% SKELETON: section and frame titles only; content to be added.
-%% Compile: latexmk -pdf L6-Common-ML-Algorithms.tex
+%% MMTTP Teacher Training 2026 -- Day 3, Lecture L6
+%% Common Machine Learning Algorithms
+%% ~90 minutes.  Compile: latexmk -pdf L6-Common-ML-Algorithms.tex
+%% Figures: figures/make_figures_day3.py    Lab: ../lab/L6-Lab.ipynb
 %% ================================================================
-\documentclass[10pt, aspectratio=169, hyperref={colorlinks=true,linkcolor=blue,urlcolor=blue}]{beamer}
+\documentclass[10pt, aspectratio=169, hyperref={colorlinks=true,urlcolor=blue}]{beamer}
+\input{../../common/mmttp-preamble.tex}
 
-\usetheme[progressbar=frametitle]{metropolis}
-\usepackage{appendixnumberbeamer}
-\usepackage{booktabs}
-\usepackage{graphicx}
-\usepackage{xcolor}
-\usepackage{listings}
-\usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta,shapes.geometric}
-
-%% ---- Colours --------------------------------------------------------
-\definecolor{pyblue}{HTML}{306998}
-\definecolor{pyyellow}{HTML}{FFD43B}
-\definecolor{codebg}{HTML}{F7F7F4}
-\definecolor{codegreen}{HTML}{2F6F5E}
-\definecolor{codegrey}{HTML}{7C8296}
-\definecolor{codestr}{HTML}{A6802D}
-\definecolor{alertbg}{HTML}{FDF3E1}
-
-%% ---- Python listings ------------------------------------------------
-\lstdefinestyle{py}{
-  language=Python,
-  basicstyle=\scriptsize\ttfamily,
-  keywordstyle=\color{pyblue}\bfseries,
-  commentstyle=\color{codegrey}\itshape,
-  stringstyle=\color{codestr},
-  backgroundcolor=\color{codebg},
-  frame=single, rulecolor=\color{codebg!70!black},
-  showstringspaces=false, breaklines=true,
-  columns=fullflexible, keepspaces=true,
-  morekeywords={True,False,None,as,with,lambda,self},
-  xleftmargin=4pt, xrightmargin=4pt, aboveskip=4pt, belowskip=2pt,
-}
-\lstdefinestyle{out}{
-  basicstyle=\scriptsize\ttfamily\color{codegreen},
-  backgroundcolor=\color{white}, frame=leftline, rulecolor=\color{codegreen},
-  columns=fullflexible, keepspaces=true, breaklines=true,
-  xleftmargin=6pt, aboveskip=0pt, belowskip=2pt,
-}
-\lstset{style=py}
-
-%% ---- Little helpers -------------------------------------------------
-\newcommand{\code}[1]{\texttt{\color{pyblue}#1}}
-\newcommand{\tryit}[1]{%
-  \begin{alertblock}{Try it in the lab notebook}#1\end{alertblock}}
-\newcommand{\clock}[1]{\hfill{\footnotesize\color{codegrey}[#1]}}
-
-\setbeamercolor{block title alerted}{fg=white,bg=codestr}
-\setbeamercolor{block body alerted}{bg=alertbg}
-\setbeamercolor{block title}{fg=white,bg=pyblue}
-\setbeamercolor{block body}{bg=pyblue!6}
-
-\title{Basic Introduction to Common Machine Learning Algorithms}
+\title{Common Machine Learning Algorithms}
 \subtitle{MMTTP Teacher Training 2026 \quad$\cdot$\quad Day 3, Lecture 6}
 \date{3 December 2026}
-\author{Rishikesh Yadav}
-\institute{School of Mathematical and Statistical Sciences, IIT Mandi}
 
-\hypersetup{linkcolor=.}
 \begin{document}
-
 \maketitle
 
 \begin{frame}{Plan for the next 90 minutes}
+\begin{columns}[T]
+\begin{column}{0.58\textwidth}
+\footnotesize
+\begin{tabular}{@{}rl@{}}
+\toprule
+\textbf{min} & \textbf{Part}\\
+\midrule
+0--5   & One recipe for every model\\
+5--20  & Linear models (regression and logistic)\\
+20--32 & Decision trees\\
+32--45 & K-Nearest Neighbours (KNN)\\
+\multicolumn{2}{@{}l}{\color{codestr}\quad 5-minute break}\\
+50--62 & Support Vector Machines (SVM)\\
+62--72 & Overfitting and underfitting\\
+72--87 & Model evaluation and cross-validation\\
+87--90 & Wrap-up of the programme\\
+\bottomrule
+\end{tabular}
+\end{column}
+\begin{column}{0.38\textwidth}
+\begin{block}{By the end you can}
+\small
 \begin{itemize}
-  \item Linear models \hfill {\color{codegrey}[-- min]}
-  \item Tree-based methods \hfill {\color{codegrey}[-- min]}
-  \item Distance and margin based methods \hfill {\color{codegrey}[-- min]}
-  \item Unsupervised learning \hfill {\color{codegrey}[-- min]}
-  \item Neural networks \hfill {\color{codegrey}[-- min]}
-  \item Choosing an algorithm \hfill {\color{codegrey}[-- min]}
+  \item explain the idea of 4 algorithms;
+  \item train and predict with each;
+  \item spot over- and underfitting;
+  \item compare models by cross-validation.
 \end{itemize}
+\end{block}
+\end{column}
+\end{columns}
 \end{frame}
 
-\begin{frame}{Learning outcomes}
-By the end of this lecture you should be able to:
-\begin{enumerate}
-  \item \emph{(to be written)}
-\end{enumerate}
+\begin{frame}[fragile]{One recipe for every model}
+\begin{columns}[T]
+\begin{column}{0.55\textwidth}
+\begin{lstlisting}
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+
+X, y = load_breast_cancer(return_X_y=True)  # 569 x 30
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=0, stratify=y)
+
+model = SomeAlgorithm(settings)   # 1. choose
+model.fit(X_train, y_train)       # 2. train
+y_pred = model.predict(X_test)    # 3. predict
+model.score(X_test, y_test)       # 4. evaluate
+\end{lstlisting}
+\end{column}
+\begin{column}{0.41\textwidth}
+\small
+\begin{itemize}
+  \item \textbf{Training}: \code{fit} learns the model's parameters from labelled data.
+  \item \textbf{Prediction}: \code{predict} applies them to new rows.
+  \item Only line 1 changes between algorithms.
+\end{itemize}
+\begin{exampleblock}{Running example}
+\small Breast cancer diagnosis (L4): 30 cell measurements, target malignant (0) / benign (1).
+Toy ``two moons'' data for pictures.
+\end{exampleblock}
+\end{column}
+\end{columns}
 \end{frame}
 
 %% =====================================================================
 \section{Linear models}
 
-\begin{frame}{Logistic regression}
-\emph{Content to be added.}
+\begin{frame}{Linear regression and logistic regression \clock{5--20 min}}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{block}{Linear regression (numbers)}
+\small
+$\hat y = \beta_0 + \beta_1 x_1 + \dots + \beta_p x_p$\\
+fitted by least squares (L4).
+\end{block}
+\begin{block}{Logistic regression (classes)}
+\small
+Pass the linear score through the S-shaped \textbf{sigmoid}:
+\[
+P(y = 1 \mid x) = \frac{1}{1 + e^{-(\beta_0 + \beta_1 x_1 + \dots)}}
+\]
+Predict class 1 if the probability is $> 0.5$.
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.85]
+  \draw[->] (-3.2,0) -- (3.4,0) node[right, font=\scriptsize] {score};
+  \draw[->] (0,-0.1) -- (0,2.4) node[above, font=\scriptsize] {$P(y=1)$};
+  \draw[thick, pyblue, domain=-3:3, samples=60] plot (\x, {2/(1+exp(-1.8*\x))});
+  \draw[dashed, codegrey] (-3,1) -- (3,1); \node[font=\tiny, left] at (0,1) {0.5};
+  \node[font=\tiny, left] at (0,2) {1};
+\end{tikzpicture}
+
+\small
+\begin{itemize}
+  \item Simple, fast, interpretable.
+  \item The decision boundary is a \textbf{straight line} (plane).
+\end{itemize}
+\end{column}
+\end{columns}
 \end{frame}
 
-\begin{frame}{Ridge and lasso}
-\emph{Content to be added.}
+\begin{frame}[fragile]{Logistic regression in Python}
+\begin{columns}[T]
+\begin{column}{0.55\textwidth}
+\begin{lstlisting}
+from sklearn.linear_model import LogisticRegression
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
+
+logreg = make_pipeline(StandardScaler(),
+                       LogisticRegression(max_iter=1000))
+logreg.fit(X_train, y_train)
+logreg.score(X_test, y_test)
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+0.958
+\end{lstlisting}
+\begin{lstlisting}
+logreg.predict_proba(X_test[:3]).round(3)
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+[[0.004 0.996]     # P(malignant), P(benign)
+ [1.    0.   ]
+ [1.    0.   ]]
+\end{lstlisting}
+\end{column}
+\begin{column}{0.41\textwidth}
+\small
+\begin{itemize}
+  \item \code{make\_pipeline(StandardScaler(), ...)}: scale features, then fit; the scaler learns only from training data (no leakage).
+  \item \code{predict\_proba} gives class \textbf{probabilities}, useful for risk communication.
+\end{itemize}
+\begin{block}{Despite its name\ldots}
+\small logistic \emph{regression} is a \textbf{classification} method.
+\end{block}
+\end{column}
+\end{columns}
 \end{frame}
 
 %% =====================================================================
-\section{Tree-based methods}
+\section{Decision trees}
 
-\begin{frame}{Decision trees}
-\emph{Content to be added.}
-\end{frame}
+\begin{frame}[fragile]{Decision trees: recap and code \clock{20--32 min}}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\small
+\begin{itemize}
+  \item Ask yes/no questions about features; each leaf gives a prediction (L4).
+  \item The boundary is made of \textbf{axis-parallel steps}.
+  \item No scaling needed; handles mixed feature types.
+  \item Deep trees overfit: control \code{max\_depth}.
+\end{itemize}
+\begin{lstlisting}
+from sklearn.tree import DecisionTreeClassifier
 
-\begin{frame}{Random forests and gradient boosting}
-\emph{Content to be added.}
-\end{frame}
-
-%% =====================================================================
-\section{Distance and margin based methods}
-
-\begin{frame}{k-nearest neighbours}
-\emph{Content to be added.}
-\end{frame}
-
-\begin{frame}{Support vector machines}
-\emph{Content to be added.}
-\end{frame}
-
-%% =====================================================================
-\section{Unsupervised learning}
-
-\begin{frame}{k-means clustering}
-\emph{Content to be added.}
-\end{frame}
-
-\begin{frame}{Principal component analysis}
-\emph{Content to be added.}
-\end{frame}
-
-%% =====================================================================
-\section{Neural networks}
-
-\begin{frame}{A first look at neural networks}
-\emph{Content to be added.}
+tree = DecisionTreeClassifier(max_depth=3, random_state=0)
+tree.fit(X_train, y_train)
+tree.score(X_test, y_test)
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+0.916
+\end{lstlisting}
+\end{column}
+\begin{column}{0.46\textwidth}
+\begin{block}{Strengths}
+\small easy to explain and draw; captures interactions and non-linearity.
+\end{block}
+\begin{alertblock}{Weaknesses}
+\small unstable (small data changes give a different tree); single trees often less accurate. Ensembles of trees
+(random forests) fix much of this.
+\end{alertblock}
+\end{column}
+\end{columns}
 \end{frame}
 
 %% =====================================================================
-\section{Choosing an algorithm}
+\section{K-Nearest Neighbours}
 
-\begin{frame}{Comparison on a common data set}
-\emph{Content to be added.}
+\begin{frame}{K-Nearest Neighbours (KNN) \clock{32--45 min}}
+\begin{columns}[c]
+\begin{column}{0.46\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.9]
+  \foreach \p in {(0.3,0.5),(0.8,1.2),(1.2,0.4),(0.5,1.8),(1.6,1.6)} \fill[pyblue] \p circle (0.09);
+  \foreach \p in {(2.6,2.4),(3.1,1.6),(2.3,1.3),(3.4,2.6),(2.0,2.6)} \fill[codestr] \p circle (0.09);
+  \node[star, star points=5, fill=red!70!black, inner sep=1.6pt] (q) at (1.9,1.75) {};
+  \draw[dashed, codegrey] (1.9,1.75) circle (0.72);
+  \node[font=\scriptsize, align=center] at (1.9,-0.25) {new point: 3 nearest neighbours\\ = 2 orange, 1 blue $\Rightarrow$ orange};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.5\textwidth}
+\small
+To classify a new point:
+\begin{enumerate}
+  \item compute its \textbf{distance} to every training point;
+  \item take the $k$ nearest;
+  \item \textbf{majority vote} (classification) or average (regression).
+\end{enumerate}
+\begin{itemize}
+  \item No real ``training'': it memorises the data.
+  \item Small $k$: flexible (overfit risk). Large $k$: smooth (underfit risk).
+\end{itemize}
+\end{column}
+\end{columns}
 \end{frame}
 
-\begin{frame}{Summary}
-\emph{To be written.}
+\begin{frame}[fragile]{KNN in Python: scaling matters}
+\begin{columns}[T]
+\begin{column}{0.55\textwidth}
+\begin{lstlisting}
+from sklearn.neighbors import KNeighborsClassifier
+
+knn_raw = KNeighborsClassifier(n_neighbors=5)
+knn_raw.fit(X_train, y_train).score(X_test, y_test)
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+0.916        # without scaling
+\end{lstlisting}
+\begin{lstlisting}
+knn = make_pipeline(StandardScaler(),
+                    KNeighborsClassifier(n_neighbors=5))
+knn.fit(X_train, y_train).score(X_test, y_test)
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+0.951        # with scaling
+\end{lstlisting}
+\end{column}
+\begin{column}{0.41\textwidth}
+\begin{alertblock}{Why scale?}
+\small
+Distances are dominated by features with large numbers: tumour \emph{area} (hundreds) swamps \emph{smoothness}
+(about 0.1). Standardising gives every feature an equal say.
+\end{alertblock}
+\small Scaling is also essential for SVM, and helpful for logistic regression; trees do not need it.
+\end{column}
+\end{columns}
+\tryit{Lab sections 1--2: logistic regression, a tree and KNN on the cancer data; KNN with and without scaling.}
+\end{frame}
+
+\quickcheck{KNN with $k = 1$ always has 100\% training accuracy. Why is that not good news?}{Each training point is its own nearest neighbour, so the model has simply \textbf{memorised} the data. Only the \textbf{test} accuracy tells us how well it generalises.}
+
+\takeaways{
+  \item Logistic regression: linear boundary, gives probabilities.
+  \item Decision tree: rules, step-shaped boundary, control the depth.
+  \item KNN: vote of the $k$ nearest points; \textbf{scale} features first.
+}
+
+\breakslide{\textbf{Support Vector Machines}, then over/underfitting and cross-validation.}
+
+%% =====================================================================
+\section{Support Vector Machines}
+
+\begin{frame}{Support Vector Machines (SVM) \clock{50--62 min}}
+\begin{columns}[c]
+\begin{column}{0.42\textwidth}
+\centering
+\includegraphics[width=0.95\linewidth]{figures/L6_svm_margin.pdf}
+\end{column}
+\begin{column}{0.54\textwidth}
+\small
+\begin{itemize}
+  \item Find the separating line with the \textbf{widest margin} (gap) between the classes.
+  \item Only the points on the edge of the margin, the \textbf{support vectors}, define the line.
+  \item \code{C} controls the trade-off: large \code{C} = narrow margin, few training errors (overfit risk); small \code{C} = wide, tolerant margin.
+  \item \textbf{Kernel trick}: the RBF kernel bends the boundary to fit curved patterns.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{SVM in Python, and four boundaries side by side}
+\begin{columns}[T]
+\begin{column}{0.44\textwidth}
+\begin{lstlisting}
+from sklearn.svm import SVC
+
+svm = make_pipeline(StandardScaler(),
+                    SVC(kernel="rbf", C=1.0))
+svm.fit(X_train, y_train).score(X_test, y_test)
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+0.958
+\end{lstlisting}
+\end{column}
+\begin{column}{0.52\textwidth}
+\small
+On the cancer data SVM matches logistic regression (0.958). The picture below uses toy ``two moons'' data,
+where the true boundary is curved.
+\end{column}
+\end{columns}
+\centering
+\includegraphics[width=\linewidth]{figures/L6_boundaries.pdf}
+
+\small Linear models draw a straight line; trees draw steps; KNN and the RBF-SVM follow the curve.
+\end{frame}
+
+%% =====================================================================
+\section{Overfitting and underfitting}
+
+\begin{frame}{The same idea for every algorithm \clock{62--72 min}}
+\centering
+\includegraphics[width=0.85\linewidth]{figures/L6_knn_k.pdf}
+
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Algorithm} & \textbf{more complex (overfit risk)} & \textbf{simpler (underfit risk)}\\
+\midrule
+Decision tree & larger \code{max\_depth} & smaller \code{max\_depth}\\
+KNN & smaller \code{n\_neighbors} & larger \code{n\_neighbors}\\
+SVM & larger \code{C} & smaller \code{C}\\
+Linear / logistic & more features, weak penalty & strong Ridge/Lasso penalty (L3)\\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+\begin{frame}{Seeing it on the cancer data}
+\begin{columns}[c]
+\begin{column}{0.5\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/L6_knn_curve.pdf}
+\end{column}
+\begin{column}{0.46\textwidth}
+\small
+\textbf{KNN, varying $k$}
+\begin{itemize}
+  \item $k = 1$: training accuracy 1.00, test 0.95.
+  \item $k = 150$: both fall to about 0.90: too smooth.
+  \item A middle $k$ balances the two.
+\end{itemize}
+\textbf{Tree, varying depth} (L4): depth 3 is best; deeper trees reach 100\% training accuracy but lower test accuracy.
+\begin{block}{Diagnosis}
+\scriptsize Train high, test low $\Rightarrow$ overfitting. Both low $\Rightarrow$ underfitting.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+\quickcheck{A model has training accuracy 0.72 and test accuracy 0.70 on a problem where others reach 0.95. Over- or underfitting? What would you change?}{\textbf{Underfitting}: both scores are low and close. Use a more flexible model (deeper tree, smaller $k$, larger $C$, more or better features).}
+
+%% =====================================================================
+\section{Model evaluation and cross-validation}
+
+\begin{frame}{Basic evaluation measures \clock{72--87 min}}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\begin{block}{Classification}
+\small
+\begin{itemize}
+  \item \textbf{Accuracy}: fraction correct.
+  \item \textbf{Confusion matrix}: which classes are confused.
+  \item \textbf{Precision}: of predicted positives, how many are right.
+  \item \textbf{Recall}: of actual positives, how many we find.
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.46\textwidth}
+\begin{block}{Regression}
+\small
+\begin{itemize}
+  \item \textbf{MAE}, \textbf{RMSE}: typical error in the units of $y$.
+  \item $R^2$: share of variation explained.
+\end{itemize}
+\end{block}
+\begin{alertblock}{One test split is not enough}
+\small A single split gives one noisy number. To \emph{compare} models fairly, use \textbf{cross-validation}.
+\end{alertblock}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Comparing the four algorithms with 5-fold cross-validation}
+\begin{columns}[T]
+\begin{column}{0.58\textwidth}
+\begin{lstlisting}
+from sklearn.model_selection import cross_val_score, StratifiedKFold
+
+models = {
+  "Logistic regression": logreg,
+  "Decision tree":       tree,
+  "KNN (k=5)":           knn,
+  "SVM (RBF)":           svm,
+}
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)
+for name, m in models.items():
+    s = cross_val_score(m, X_train, y_train, cv=cv)
+    print(f"{name:20s} {s.mean():.3f} +/- {s.std():.3f}")
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+Logistic regression  0.981 +/- 0.012
+Decision tree        0.923 +/- 0.022
+KNN (k=5)            0.967 +/- 0.023
+SVM (RBF)            0.981 +/- 0.012
+\end{lstlisting}
+\end{column}
+\begin{column}{0.38\textwidth}
+\small
+\begin{itemize}
+  \item CV uses only the \textbf{training} data; the test set stays untouched.
+  \item The $\pm$ shows how much the score varies across folds.
+  \item Here the simple logistic regression is as good as SVM and easier to explain: a good choice.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Tuning a setting by cross-validation}
+\begin{columns}[T]
+\begin{column}{0.56\textwidth}
+\begin{lstlisting}
+from sklearn.model_selection import GridSearchCV
+
+grid = GridSearchCV(
+    make_pipeline(StandardScaler(), KNeighborsClassifier()),
+    {"kneighborsclassifier__n_neighbors": [1, 3, 5, 7, 9, 15, 25]},
+    cv=cv)
+grid.fit(X_train, y_train)
+grid.best_params_, grid.best_score_
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+({'kneighborsclassifier__n_neighbors': 7}, 0.972)
+\end{lstlisting}
+\begin{lstlisting}
+grid.score(X_test, y_test)      # report once, at the end
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+0.958
+\end{lstlisting}
+\end{column}
+\begin{column}{0.40\textwidth}
+\small
+\begin{enumerate}
+  \item List candidate values.
+  \item CV scores each one on the training data.
+  \item Refit the best on all training data.
+  \item Evaluate \textbf{once} on the test set.
+\end{enumerate}
+\begin{block}{Same tool for every model}
+\scriptsize \code{max\_depth} for trees, \code{C} for SVM, \code{alpha} for Ridge/Lasso.
+\end{block}
+\end{column}
+\end{columns}
+\tryit{Lab sections 3--4: over/underfitting curves, compare the four models by CV, and tune $k$ with \code{GridSearchCV}.}
+\end{frame}
+
+\takeaways{
+  \item Every algorithm has a complexity setting; tune it by \textbf{cross-validation}.
+  \item Compare models with CV mean $\pm$ SD; touch the test set once.
+  \item Prefer the \textbf{simplest} model that performs well.
+}
+
+%% =====================================================================
+\section{Wrap-up of the programme}
+
+\begin{frame}{Choosing an algorithm: a cheat sheet}
+\centering
+\small
+\begin{tabular}{@{}p{2.6cm}p{3.0cm}p{3.4cm}p{3.6cm}@{}}
+\toprule
+ & \textbf{Key idea} & \textbf{Strengths} & \textbf{Watch out for}\\
+\midrule
+Linear / logistic & weighted sum of features & fast, interpretable, probabilities & straight-line boundary only\\
+Decision tree & yes/no rules & easy to explain, no scaling & overfits when deep; unstable\\
+KNN & vote of nearest points & simple, flexible & needs scaling; slow on big data\\
+SVM & widest-margin boundary & accurate, curved boundaries (kernels) & needs scaling; tune \code{C}; less interpretable\\
+\bottomrule
+\end{tabular}
+
+\vspace{0.6em}
+\begin{exampleblock}{Practical rule}
+Start with a simple, interpretable baseline (linear/logistic, shallow tree). Move to KNN or SVM only if CV shows a real gain.
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}{Three days in one slide}
+\begin{columns}[T]
+\begin{column}{0.32\textwidth}
+\begin{block}{Day 1}
+\small
+Python, NumPy, Pandas, Matplotlib.\\
+Sampling, estimation, confidence intervals, hypothesis tests.
+\end{block}
+\end{column}
+\begin{column}{0.32\textwidth}
+\begin{block}{Day 2}
+\small
+Statistical learning, bias--variance, CV, Ridge/Lasso.\\
+Linear regression and decision trees.
+\end{block}
+\end{column}
+\begin{column}{0.32\textwidth}
+\begin{block}{Day 3}
+\small
+Types of ML, features and target, train/test.\\
+Linear models, trees, KNN, SVM; evaluation and CV.
+\end{block}
+\end{column}
+\end{columns}
+\vspace{0.8em}
+\begin{alertblock}{Taking it to your classroom}
+\small
+All slides and Colab notebooks are free to reuse:
+\url{https://github.com/yadavrishikesh/MMTTP-teacher-training-2026}.
+Start every topic with a picture and a 10-line example; let students break and fix the code.
+\end{alertblock}
 \end{frame}
 
 \begin{frame}[standout]
-Questions?\\[1em]
-\normalsize Lab notebook: \texttt{L6-Lab.ipynb}
+Thank you!\\[1em]
+\normalsize Now open Lab L6 in Google Colab:\\[0.3em]\footnotesize\href{https://colab.research.google.com/github/yadavrishikesh/MMTTP-teacher-training-2026/blob/main/Day3/lab/L6-Lab.ipynb}{\color{white}\texttt{github.com/yadavrishikesh/MMTTP-teacher-training-2026}}
 \end{frame}
 
 \end{document}

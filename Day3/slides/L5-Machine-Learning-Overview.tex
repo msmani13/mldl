@@ -1,144 +1,526 @@
 %% ================================================================
-%% MMTTP Teacher Training 2026 -- Day 3, Lecture 5
+%% MMTTP Teacher Training 2026 -- Day 3, Lecture L5
 %% Introduction and Overview of Machine Learning
-%% SKELETON: section and frame titles only; content to be added.
-%% Compile: latexmk -pdf L5-Machine-Learning-Overview.tex
+%% ~90 minutes.  Compile: latexmk -pdf L5-Machine-Learning-Overview.tex
+%% Figures: figures/make_figures_day3.py    Lab: ../lab/L5-Lab.ipynb
 %% ================================================================
-\documentclass[10pt, aspectratio=169, hyperref={colorlinks=true,linkcolor=blue,urlcolor=blue}]{beamer}
-
-\usetheme[progressbar=frametitle]{metropolis}
-\usepackage{appendixnumberbeamer}
-\usepackage{booktabs}
-\usepackage{graphicx}
-\usepackage{xcolor}
-\usepackage{listings}
-\usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta,shapes.geometric}
-
-%% ---- Colours --------------------------------------------------------
-\definecolor{pyblue}{HTML}{306998}
-\definecolor{pyyellow}{HTML}{FFD43B}
-\definecolor{codebg}{HTML}{F7F7F4}
-\definecolor{codegreen}{HTML}{2F6F5E}
-\definecolor{codegrey}{HTML}{7C8296}
-\definecolor{codestr}{HTML}{A6802D}
-\definecolor{alertbg}{HTML}{FDF3E1}
-
-%% ---- Python listings ------------------------------------------------
-\lstdefinestyle{py}{
-  language=Python,
-  basicstyle=\scriptsize\ttfamily,
-  keywordstyle=\color{pyblue}\bfseries,
-  commentstyle=\color{codegrey}\itshape,
-  stringstyle=\color{codestr},
-  backgroundcolor=\color{codebg},
-  frame=single, rulecolor=\color{codebg!70!black},
-  showstringspaces=false, breaklines=true,
-  columns=fullflexible, keepspaces=true,
-  morekeywords={True,False,None,as,with,lambda,self},
-  xleftmargin=4pt, xrightmargin=4pt, aboveskip=4pt, belowskip=2pt,
-}
-\lstdefinestyle{out}{
-  basicstyle=\scriptsize\ttfamily\color{codegreen},
-  backgroundcolor=\color{white}, frame=leftline, rulecolor=\color{codegreen},
-  columns=fullflexible, keepspaces=true, breaklines=true,
-  xleftmargin=6pt, aboveskip=0pt, belowskip=2pt,
-}
-\lstset{style=py}
-
-%% ---- Little helpers -------------------------------------------------
-\newcommand{\code}[1]{\texttt{\color{pyblue}#1}}
-\newcommand{\tryit}[1]{%
-  \begin{alertblock}{Try it in the lab notebook}#1\end{alertblock}}
-\newcommand{\clock}[1]{\hfill{\footnotesize\color{codegrey}[#1]}}
-
-\setbeamercolor{block title alerted}{fg=white,bg=codestr}
-\setbeamercolor{block body alerted}{bg=alertbg}
-\setbeamercolor{block title}{fg=white,bg=pyblue}
-\setbeamercolor{block body}{bg=pyblue!6}
+\documentclass[10pt, aspectratio=169, hyperref={colorlinks=true,urlcolor=blue}]{beamer}
+\input{../../common/mmttp-preamble.tex}
 
 \title{Introduction and Overview of Machine Learning}
 \subtitle{MMTTP Teacher Training 2026 \quad$\cdot$\quad Day 3, Lecture 5}
 \date{3 December 2026}
-\author{Rishikesh Yadav}
-\institute{School of Mathematical and Statistical Sciences, IIT Mandi}
 
-\hypersetup{linkcolor=.}
 \begin{document}
-
 \maketitle
 
 \begin{frame}{Plan for the next 90 minutes}
+\begin{columns}[T]
+\begin{column}{0.58\textwidth}
+\footnotesize
+\begin{tabular}{@{}rl@{}}
+\toprule
+\textbf{min} & \textbf{Part}\\
+\midrule
+0--5   & Recap: what we learned on Days 1--2\\
+5--20  & What is machine learning? Applications\\
+20--40 & Data: features, target, training and test sets\\
+\multicolumn{2}{@{}l}{\color{codestr}\quad 5-minute break}\\
+45--60 & Supervised learning\\
+60--72 & Unsupervised learning\\
+72--85 & Reinforcement learning\\
+85--90 & The ML workflow; wrap-up\\
+\bottomrule
+\end{tabular}
+\end{column}
+\begin{column}{0.38\textwidth}
+\begin{block}{By the end you can}
+\small
 \begin{itemize}
-  \item What is machine learning? \hfill {\color{codegrey}[-- min]}
-  \item Types of learning \hfill {\color{codegrey}[-- min]}
-  \item The machine learning workflow \hfill {\color{codegrey}[-- min]}
-  \item Generalisation \hfill {\color{codegrey}[-- min]}
-  \item Tools \hfill {\color{codegrey}[-- min]}
+  \item define ML and give applications;
+  \item name the three types of ML;
+  \item identify features and target;
+  \item split data into training and test sets.
 \end{itemize}
+\end{block}
+\end{column}
+\end{columns}
 \end{frame}
 
-\begin{frame}{Learning outcomes}
-By the end of this lecture you should be able to:
-\begin{enumerate}
-  \item \emph{(to be written)}
-\end{enumerate}
+\begin{frame}{Where we are}
+\centering
+\begin{tikzpicture}[d/.style={draw=pyblue, fill=pyblue!8, rounded corners=4pt, minimum width=3.6cm, minimum height=1.5cm, align=center, font=\small}]
+  \node[d] (d1) {\textbf{Day 1}\\ Python, NumPy, Pandas\\ statistical inference};
+  \node[d, right=0.5cm of d1] (d2) {\textbf{Day 2}\\ statistical learning\\ regression, trees};
+  \node[d, right=0.5cm of d2, fill=pyyellow!50] (d3) {\textbf{Day 3}\\ machine learning:\\ big picture + algorithms};
+  \draw[-{Latex}, thick] (d1) -- (d2); \draw[-{Latex}, thick] (d2) -- (d3);
+\end{tikzpicture}
+
+\vspace{1em}
+\begin{exampleblock}{Today}
+L5 steps back to see the whole field: what ML is, its three types, and the vocabulary of data.
+L6 then compares four common algorithms.
+\end{exampleblock}
 \end{frame}
 
 %% =====================================================================
 \section{What is machine learning?}
 
-\begin{frame}{Learning from data: tasks, experience, performance}
-\emph{Content to be added.}
+\begin{frame}{Definition \clock{5--20 min}}
+\begin{columns}[c]
+\begin{column}{0.5\textwidth}
+\begin{block}{Machine learning}
+A computer program \textbf{learns} from experience $E$ with respect to a task $T$ and performance measure $P$
+if its performance on $T$, measured by $P$, improves with $E$.
+\hfill\scriptsize (T.~Mitchell, 1997)
+\end{block}
+\small
+\textbf{Example}: spam filter. $T$ = label emails; $E$ = emails marked spam/not spam; $P$ = \% correctly labelled.
+\end{column}
+\begin{column}{0.46\textwidth}
+\centering
+\begin{tikzpicture}[b/.style={draw=pyblue, fill=pyblue!8, rounded corners=3pt, minimum width=1.7cm, minimum height=0.65cm, font=\scriptsize, align=center},
+                    p/.style={draw=codestr, fill=codestr!15, rounded corners=3pt, minimum width=1.7cm, minimum height=0.65cm, font=\scriptsize, align=center}]
+  \node[font=\small\bfseries] at (1.6, 1.0) {Traditional programming};
+  \node[b] (d1) at (0,0) {data}; \node[b] (r1) at (0,-0.8) {rules};
+  \node[p] (c1) at (2.2,-0.4) {computer}; \node[b] (o1) at (4.2,-0.4) {answers};
+  \draw[-{Latex}] (d1) -- (c1); \draw[-{Latex}] (r1) -- (c1); \draw[-{Latex}] (c1) -- (o1);
+  \node[font=\small\bfseries] at (1.6, -1.7) {Machine learning};
+  \node[b] (d2) at (0,-2.6) {data}; \node[b] (a2) at (0,-3.4) {answers};
+  \node[p] (c2) at (2.2,-3.0) {computer}; \node[b, fill=pyyellow!50] (o2) at (4.2,-3.0) {rules\\(model)};
+  \draw[-{Latex}] (d2) -- (c2); \draw[-{Latex}] (a2) -- (c2); \draw[-{Latex}] (c2) -- (o2);
+\end{tikzpicture}
+\end{column}
+\end{columns}
 \end{frame}
 
-\begin{frame}{ML vs classical statistics}
-\emph{Content to be added.}
+\begin{frame}{Applications around us}
+\centering
+\small
+\begin{tabular}{@{}p{2.6cm}p{5.4cm}p{4.2cm}@{}}
+\toprule
+\textbf{Area} & \textbf{Task} & \textbf{Type}\\
+\midrule
+Agriculture & detect crop disease from leaf photos; predict yield & classification, regression\\
+Health & screen X-rays; predict diabetes risk & classification\\
+Weather & forecast rainfall; nowcast extreme events & regression\\
+Finance & detect fraudulent transactions & classification, anomaly detection\\
+Education & identify students needing support; recommend content & classification, recommendation\\
+Everyday life & speech assistants, translation, maps & deep learning\\
+Robotics, games & learn to walk; play chess or Go & reinforcement learning\\
+\bottomrule
+\end{tabular}
+
+\vspace{0.6em}
+\begin{alertblock}{A balanced message for students}
+ML finds patterns in past data. It can be biased, can fail on new situations, and needs careful evaluation.
+\end{alertblock}
+\end{frame}
+
+\begin{frame}{AI, machine learning and deep learning}
+\begin{columns}[c]
+\begin{column}{0.46\textwidth}
+\centering
+\begin{tikzpicture}
+  \draw[fill=pyblue!10, draw=pyblue] (0,0) ellipse (3.0 and 1.9);
+  \draw[fill=pyblue!22, draw=pyblue] (0,-0.35) ellipse (2.2 and 1.4);
+  \draw[fill=pyyellow!60, draw=codestr] (0,-0.7) ellipse (1.35 and 0.85);
+  \node[font=\small\bfseries] at (0,1.45) {Artificial intelligence};
+  \node[font=\small\bfseries] at (0,0.6) {Machine learning};
+  \node[font=\small\bfseries] at (0,-0.7) {Deep learning};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.5\textwidth}
+\small
+\begin{itemize}
+  \item \textbf{AI}: any technique that makes machines act intelligently (including hand-written rules).
+  \item \textbf{ML}: AI that \textbf{learns from data}.
+  \item \textbf{Deep learning}: ML with many-layered neural networks (images, speech, text).
+\end{itemize}
+\begin{block}{Statistics and ML}
+\small Much of ML is applied statistics: regression, estimation, sampling and uncertainty (Days 1--2) are its foundations.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+\quickcheck{Is a calculator that adds two numbers using a fixed formula an example of machine learning?}{\textbf{No.} The rule is programmed, not learned from data. ML would \emph{learn} the rule from examples.}
+
+%% =====================================================================
+\section{Data: features, target, training and test sets}
+
+\begin{frame}[fragile]{The language of data \clock{20--40 min}}
+\begin{columns}[T]
+\begin{column}{0.56\textwidth}
+\begin{lstlisting}
+from sklearn.datasets import load_iris
+iris = load_iris(as_frame=True)
+iris.frame.head(3)
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+   sepal length  sepal width  petal length  petal width  target
+0           5.1          3.5           1.4          0.2       0
+1           4.9          3.0           1.4          0.2       0
+2           4.7          3.2           1.3          0.2       0
+\end{lstlisting}
+\small 150 flowers, 3 species (setosa, versicolor, virginica), 50 each.
+\end{column}
+\begin{column}{0.40\textwidth}
+\small
+\begin{tabular}{@{}lp{3.3cm}@{}}
+\toprule
+\textbf{Instance} & one row (a flower, a patient)\\
+\textbf{Feature} & an input column, $X$\\
+\textbf{Target} & what we predict, $y$ (label, response)\\
+\textbf{Dataset} & the table of instances\\
+\bottomrule
+\end{tabular}
+\vspace{0.5em}
+\begin{block}{Convention}
+\small \code{X}: a 2-D table (rows $\times$ features). \code{y}: a 1-D column of targets.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Types of features}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\small
+\begin{tabular}{@{}lp{3.6cm}@{}}
+\toprule
+\textbf{Numerical} & height, rainfall, income\\
+\textbf{Categorical} & state, blood group, gender\\
+\textbf{Ordinal} & grade A/B/C, satisfaction 1--5\\
+\textbf{Text / image} & reviews, X-rays (need special handling)\\
+\bottomrule
+\end{tabular}
+\vspace{0.6em}
+
+Most algorithms need \textbf{numbers}: categories become 0/1 dummy columns (L4).
+\end{column}
+\begin{column}{0.46\textwidth}
+\begin{block}{Good features matter more than fancy algorithms}
+\small
+\begin{itemize}
+  \item relevant to the target;
+  \item measured reliably;
+  \item available at prediction time;
+  \item on comparable scales for distance-based methods (KNN, SVM; L6).
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Training data and test data}
+\centering
+\begin{tikzpicture}[s/.style={draw=white, minimum height=0.85cm, font=\small, text=white}]
+  \node[s, fill=pyblue, minimum width=8.4cm] (tr) at (0,0) {\textbf{training set} (70\%): the model learns from these rows};
+  \node[s, fill=codestr, minimum width=3.6cm, right=0cm of tr] (te) {\textbf{test set} (30\%)};
+\end{tikzpicture}
+
+\vspace{0.8em}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\small
+\begin{itemize}
+  \item The \textbf{test set} imitates future, unseen data.
+  \item It must not be used for training or for choosing the model.
+  \item Split \textbf{randomly}; for classification keep class proportions (\textbf{stratify}).
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{alertblock}{Data leakage}
+\small
+If information from the test set sneaks into training (for example, scaling with the mean of all data,
+or duplicate rows in both sets), the test score is \textbf{too optimistic}.
+\end{alertblock}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Splitting data in Python}
+\begin{columns}[T]
+\begin{column}{0.55\textwidth}
+\begin{lstlisting}
+from sklearn.model_selection import train_test_split
+
+X = iris.data          # 150 x 4 features
+y = iris.target        # 150 labels
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.3, random_state=1, stratify=y)
+
+X_train.shape, X_test.shape
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+((105, 4), (45, 4))
+\end{lstlisting}
+\begin{lstlisting}
+y_train.value_counts()
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+0    35
+1    35
+2    35          # stratify keeps 1/3 of each species
+\end{lstlisting}
+\end{column}
+\begin{column}{0.41\textwidth}
+\small
+\begin{itemize}
+  \item \code{test\_size=0.3}: 30\% for testing.
+  \item \code{random\_state}: same split every run (reproducible teaching material).
+  \item \code{stratify=y}: equal class proportions in both parts.
+\end{itemize}
+\end{column}
+\end{columns}
+\tryit{Lab sections 1--2: explore a data set, identify features and target, and split it.}
+\end{frame}
+
+\quickcheck{To predict a student's final grade, a model uses attendance, assignment marks and \emph{the final exam score}. What is wrong?}{The final exam score is part of the target and is not known in advance: \textbf{leakage}. Only use features available at prediction time.}
+
+\takeaways{
+  \item Rows = instances; columns = features $X$; the column to predict = target $y$.
+  \item Train on one part of the data, test on another, \textbf{unseen} part.
+  \item Use only features that will be available when predicting.
+}
+
+\breakslide{the three types of machine learning: \textbf{supervised}, \textbf{unsupervised} and \textbf{reinforcement} learning.}
+
+%% =====================================================================
+\section{Supervised learning}
+
+\begin{frame}{Three types of machine learning}
+\centering
+\small
+\begin{tabular}{@{}p{2.6cm}p{3.5cm}p{3.4cm}p{3.4cm}@{}}
+\toprule
+ & \textbf{Supervised} & \textbf{Unsupervised} & \textbf{Reinforcement}\\
+\midrule
+Data & features \textbf{and} labels & features only & actions and rewards\\
+Goal & predict the label & find structure & learn a strategy\\
+Examples & spam filter, price prediction & customer groups, topic discovery & games, robots, recommendations\\
+Algorithms & regression, trees, KNN, SVM & k-means, PCA & Q-learning, bandits\\
+\bottomrule
+\end{tabular}
+\vspace{0.8em}
+
+\begin{exampleblock}{Analogy for students}
+\small
+\textbf{Supervised}: learning with a teacher who gives the answers.
+\textbf{Unsupervised}: sorting a box of photos into groups with no instructions.
+\textbf{Reinforcement}: learning to ride a bicycle by trial, error and reward.
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}[fragile]{Supervised learning: learn from labelled examples \clock{45--60 min}}
+\begin{columns}[T]
+\begin{column}{0.55\textwidth}
+\begin{lstlisting}
+from sklearn.neighbors import KNeighborsClassifier
+
+model = KNeighborsClassifier(n_neighbors=5)
+model.fit(X_train, y_train)          # learn
+model.score(X_test, y_test)          # accuracy
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+0.978
+\end{lstlisting}
+\begin{lstlisting}
+new = pd.DataFrame([[5.0, 3.4, 1.5, 0.2],
+                    [6.5, 3.0, 5.5, 2.0]], columns=X.columns)
+model.predict(new)                   # 0 = setosa, 2 = virginica
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+array([0, 2])
+\end{lstlisting}
+\end{column}
+\begin{column}{0.41\textwidth}
+\small
+\begin{itemize}
+  \item \textbf{Classification}: the label is a category (species).
+  \item \textbf{Regression}: the label is a number (Day 2).
+  \item 44 of 45 test flowers classified correctly.
+\end{itemize}
+\begin{block}{The pattern}
+\small \code{fit} on training data $\rightarrow$ \code{score} on test data $\rightarrow$ \code{predict} new cases. KNN and other algorithms in L6.
+\end{block}
+\end{column}
+\end{columns}
 \end{frame}
 
 %% =====================================================================
-\section{Types of learning}
+\section{Unsupervised learning}
 
-\begin{frame}{Supervised, unsupervised and reinforcement learning}
-\emph{Content to be added.}
+\begin{frame}{Unsupervised learning: find structure without labels \clock{60--72 min}}
+\centering
+\includegraphics[width=0.9\linewidth]{figures/L5_iris_views.pdf}
+
+\small
+\textbf{Left}: with labels (supervised). \textbf{Middle}: the same flowers without labels.
+\textbf{Right}: \textbf{k-means} groups them into 3 clusters using only the measurements.
 \end{frame}
+
+\begin{frame}[fragile]{k-means clustering in Python}
+\begin{columns}[T]
+\begin{column}{0.53\textwidth}
+\begin{lstlisting}
+from sklearn.cluster import KMeans
+
+km = KMeans(n_clusters=3, n_init=10, random_state=0)
+km.fit(X)                      # note: no y!
+pd.crosstab(y, km.labels_)     # compare with truth
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+cluster      0    1    2
+species
+setosa       0   50    0
+versicolor  48    0    2
+virginica   14    0   36
+\end{lstlisting}
+\end{column}
+\begin{column}{0.43\textwidth}
+\small
+\textbf{Algorithm} (repeat until stable):
+\begin{enumerate}
+  \item place $k$ centres;
+  \item assign each point to its nearest centre;
+  \item move each centre to the mean of its points.
+\end{enumerate}
+k-means rediscovers setosa perfectly and mixes the two similar species a little, without ever seeing the labels.
+\end{column}
+\end{columns}
+\vspace{0.3em}
+\small Other unsupervised tasks: \textbf{dimension reduction} (PCA: summarise many features by a few), \textbf{anomaly detection}.
+\end{frame}
+
+%% =====================================================================
+\section{Reinforcement learning}
+
+\begin{frame}{Reinforcement learning: learn by trial and reward \clock{72--85 min}}
+\begin{columns}[c]
+\begin{column}{0.48\textwidth}
+\centering
+\begin{tikzpicture}[b/.style={draw=pyblue, fill=pyblue!8, rounded corners=4pt, minimum width=2.4cm, minimum height=0.9cm, font=\small, align=center}]
+  \node[b, fill=pyyellow!50] (a) at (0,0) {\textbf{agent}};
+  \node[b] (e) at (0,-2.4) {\textbf{environment}};
+  \draw[-{Latex}, thick] (a.east) to[out=0, in=0, looseness=1.6] node[right, font=\scriptsize]{action} (e.east);
+  \draw[-{Latex}, thick] (e.west) to[out=180, in=180, looseness=1.6] node[left, font=\scriptsize, align=center]{new state\\ + reward} (a.west);
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.48\textwidth}
+\small
+\begin{itemize}
+  \item No labelled answers: the agent \textbf{tries actions} and receives \textbf{rewards}.
+  \item Goal: a strategy (policy) that maximises total reward.
+  \item Key tension: \textbf{explore} new actions vs \textbf{exploit} the best known one.
+\end{itemize}
+\textbf{Examples}: game-playing programs (chess, Go), robot control, traffic-signal timing, ad and content recommendation.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{A tiny example: choosing the best of three teaching methods}
+\begin{columns}[T]
+\begin{column}{0.56\textwidth}
+\begin{lstlisting}
+rng = np.random.default_rng(0)
+p = [0.3, 0.5, 0.7]          # true success rates (unknown)
+Q = np.zeros(3); N = np.zeros(3)  # estimates, counts
+
+for t in range(1000):
+    if rng.random() < 0.1:            # explore 10%
+        a = rng.integers(3)
+    else:                             # exploit best so far
+        a = np.argmax(Q)
+    reward = rng.random() < p[a]      # 1 = success
+    N[a] += 1
+    Q[a] += (reward - Q[a]) / N[a]    # running mean
+Q.round(2), N
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+(array([0.31, 0.41, 0.70]), array([ 42,  32, 926]))
+\end{lstlisting}
+\end{column}
+\begin{column}{0.40\textwidth}
+\small
+\begin{itemize}
+  \item Each round: pick a method, observe success (reward 1) or not (0).
+  \item The agent learns the success rates and uses the best method (0.7) in 926 of 1000 rounds.
+  \item Average reward 0.68, close to the best possible 0.70.
+\end{itemize}
+\begin{block}{Teaching tip}
+\small This ``multi-armed bandit'' is the simplest RL problem and runs in 10 lines.
+\end{block}
+\end{column}
+\end{columns}
+\tryit{Lab sections 3--5: KNN on iris, k-means without labels, and the bandit with different exploration rates.}
+\end{frame}
+
+\quickcheck{Which type of ML? (a) grouping customers by purchase history; (b) predicting house prices; (c) a robot learning to balance.}{(a) \textbf{unsupervised} (no labels); (b) \textbf{supervised} regression; (c) \textbf{reinforcement} learning (actions and rewards).}
 
 %% =====================================================================
 \section{The machine learning workflow}
 
-\begin{frame}{Data preparation and feature engineering}
-\emph{Content to be added.}
-\end{frame}
+\begin{frame}{From question to model \clock{85--90 min}}
+\centering
+\begin{tikzpicture}[s/.style={draw=pyblue, fill=pyblue!8, rounded corners=3pt, minimum width=1.9cm, minimum height=1.05cm, align=center, font=\scriptsize, text width=1.8cm}]
+  \node[s] (a) {\textbf{1.} define the question};
+  \node[s, right=0.25cm of a] (b) {\textbf{2.} collect and clean data};
+  \node[s, right=0.25cm of b] (c) {\textbf{3.} choose features and target};
+  \node[s, right=0.25cm of c] (d) {\textbf{4.} split train / test};
+  \node[s, right=0.25cm of d] (e) {\textbf{5.} train and tune (CV)};
+  \node[s, right=0.25cm of e, fill=codestr!15, draw=codestr] (f) {\textbf{6.} evaluate once on test; deploy};
+  \foreach \u/\v in {a/b,b/c,c/d,d/e,e/f} \draw[-{Latex}, thick, pyblue] (\u) -- (\v);
+\end{tikzpicture}
 
-\begin{frame}{Train / validation / test splits}
-\emph{Content to be added.}
-\end{frame}
-
-%% =====================================================================
-\section{Generalisation}
-
-\begin{frame}{Overfitting, underfitting and regularisation}
-\emph{Content to be added.}
-\end{frame}
-
-\begin{frame}{Evaluation metrics}
-\emph{Content to be added.}
-\end{frame}
-
-%% =====================================================================
-\section{Tools}
-
-\begin{frame}{scikit-learn pipelines}
-\emph{Content to be added.}
+\vspace{1em}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\small
+\begin{itemize}
+  \item Steps 1--3 usually take most of the time.
+  \item Start with a simple baseline model.
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\small
+\begin{itemize}
+  \item Monitor the model after deployment: data change over time.
+  \item Ask: is it fair, and who could be harmed by mistakes?
+\end{itemize}
+\end{column}
+\end{columns}
 \end{frame}
 
 \begin{frame}{Summary}
-\emph{To be written.}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\small
+\begin{itemize}
+  \item ML = learning rules from data, measured by performance on a task.
+  \item \textbf{Supervised} (labels), \textbf{unsupervised} (no labels), \textbf{reinforcement} (rewards).
+  \item Data vocabulary: instances, \textbf{features} $X$, \textbf{target} $y$.
+  \item \textbf{Training} data to learn, \textbf{test} data to evaluate; avoid leakage.
+  \item Workflow: question $\rightarrow$ data $\rightarrow$ split $\rightarrow$ train $\rightarrow$ evaluate.
+\end{itemize}
+\end{column}
+\begin{column}{0.44\textwidth}
+\begin{block}{Next: L6}
+\small Four common algorithms (linear models, decision trees, KNN, SVM), over/underfitting, and cross-validation, all on one data set.
+\end{block}
+\begin{block}{Further reading}
+\scriptsize
+A.~G\'eron, \emph{Hands-On Machine Learning with Scikit-Learn}, Ch.~1--2.\\
+\url{https://scikit-learn.org/stable/tutorial}
+\end{block}
+\end{column}
+\end{columns}
 \end{frame}
 
 \begin{frame}[standout]
 Questions?\\[1em]
-\normalsize Lab notebook: \texttt{L5-Lab.ipynb}
+\normalsize Now open Lab L5 in Google Colab:\\[0.3em]\footnotesize\href{https://colab.research.google.com/github/yadavrishikesh/MMTTP-teacher-training-2026/blob/main/Day3/lab/L5-Lab.ipynb}{\color{white}\texttt{github.com/yadavrishikesh/MMTTP-teacher-training-2026}}
 \end{frame}
 
 \end{document}

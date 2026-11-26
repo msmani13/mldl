@@ -1,0 +1,545 @@
+%% ================================================================
+%% MMTTP Teacher Training 2026 -- Day 2, Lecture L4
+%% Linear Regression and Decision Trees
+%% ~90 minutes.  Compile: latexmk -pdf L4-Linear-Regression-and-Trees.tex
+%% Figures: figures/make_figures_day2.py    Lab: ../lab/L4-Lab.ipynb
+%% ================================================================
+\documentclass[10pt, aspectratio=169, hyperref={colorlinks=true,urlcolor=blue}]{beamer}
+\input{../../common/mmttp-preamble.tex}
+
+\title{Linear Regression and Decision Trees}
+\subtitle{MMTTP Teacher Training 2026 \quad$\cdot$\quad Day 2, Lecture 4}
+\date{2 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{frame}{Plan for the next 90 minutes}
+\begin{columns}[T]
+\begin{column}{0.58\textwidth}
+\footnotesize
+\begin{tabular}{@{}rl@{}}
+\toprule
+\textbf{min} & \textbf{Part}\\
+\midrule
+0--5   & Where we are: from L3 to L4\\
+5--25  & Linear regression: fitting and prediction\\
+25--45 & Multiple regression and applications\\
+\multicolumn{2}{@{}l}{\color{codestr}\quad 5-minute break}\\
+50--72 & Decision trees for regression and classification\\
+72--87 & Model evaluation and interpretation\\
+87--90 & Wrap-up\\
+\bottomrule
+\end{tabular}
+\end{column}
+\begin{column}{0.38\textwidth}
+\begin{block}{By the end you can}
+\small
+\begin{itemize}
+  \item fit and interpret a linear regression;
+  \item make predictions for new cases;
+  \item grow and read a decision tree;
+  \item evaluate models with MAE, RMSE, $R^2$, accuracy and a confusion matrix.
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{From L3 to L4}
+\begin{columns}[c]
+\begin{column}{0.48\textwidth}
+\textbf{L3 gave us the framework}
+\begin{itemize}\small
+  \item $Y = f(X) + \varepsilon$;
+  \item train/test split, \code{fit} / \code{predict};
+  \item overfitting vs underfitting.
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{L4: two concrete learners}
+\begin{itemize}\small
+  \item \textbf{linear regression}: simple, interpretable;
+  \item \textbf{decision trees}: flexible, easy to explain with a picture.
+\end{itemize}
+\end{column}
+\end{columns}
+\vspace{1em}
+\begin{exampleblock}{Data}
+\textbf{tips} (from Day 1) for regression; \textbf{breast cancer} (built into \code{scikit-learn}) for classification.
+\end{exampleblock}
+\end{frame}
+
+%% =====================================================================
+\section{Linear regression: fitting and prediction}
+
+\begin{frame}{Simple linear regression \clock{5--25 min}}
+\begin{columns}[c]
+\begin{column}{0.48\textwidth}
+\[
+Y = \beta_0 + \beta_1 X + \varepsilon
+\]
+\small
+\begin{itemize}
+  \item $\beta_0$: intercept, $\beta_1$: slope.
+  \item \textbf{Least squares}: choose $\hat\beta_0, \hat\beta_1$ that minimise the sum of squared vertical distances
+  $\sum_i (y_i - \hat y_i)^2$.
+  \item Prediction: $\hat y = \hat\beta_0 + \hat\beta_1 x$.
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/L4_simple_fit.pdf}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Fitting and predicting in Python}
+\begin{columns}[T]
+\begin{column}{0.54\textwidth}
+\begin{lstlisting}
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+
+tips = pd.read_csv(url)            # same data as Day 1
+X = tips[["total_bill"]]           # 2-D: a table of features
+y = tips["tip"]                    # 1-D: the target
+
+model = LinearRegression().fit(X, y)
+model.intercept_, model.coef_, model.score(X, y)
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+(0.92, array([0.105]), 0.457)
+\end{lstlisting}
+\begin{lstlisting}
+new = pd.DataFrame({"total_bill": [20, 40]})
+model.predict(new)
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+array([3.02, 5.12])
+\end{lstlisting}
+\end{column}
+\begin{column}{0.42\textwidth}
+\begin{block}{Interpretation}
+\small
+$\widehat{\text{tip}} = 0.92 + 0.105 \times \text{bill}$
+\begin{itemize}
+  \item Each extra \$1 on the bill adds about \textbf{10.5 cents} to the tip, on average.
+  \item $R^2 = 0.457$: the bill explains about 46\% of the variation in tips.
+\end{itemize}
+\end{block}
+\begin{alertblock}{Common error}
+\small \code{X} must be 2-D: use \code{tips[["total\_bill"]]} (double brackets), not \code{tips["total\_bill"]}.
+\end{alertblock}
+\end{column}
+\end{columns}
+\end{frame}
+
+\quickcheck{Using $\widehat{\text{tip}} = 0.92 + 0.105 \times \text{bill}$, what tip do we predict for a \$30 bill? Should we trust a prediction for a \$300 bill?}{$0.92 + 0.105 \times 30 \approx \$4.07$. For \$300 the bill is far outside the data (max \$51): this is \textbf{extrapolation}, so the prediction is unreliable.}
+
+%% =====================================================================
+\section{Multiple regression and applications}
+
+\begin{frame}[fragile]{More than one predictor \clock{25--45 min}}
+\begin{columns}[T]
+\begin{column}{0.55\textwidth}
+\[
+Y = \beta_0 + \beta_1 X_1 + \beta_2 X_2 + \dots + \beta_p X_p + \varepsilon
+\]
+\begin{lstlisting}
+from sklearn.model_selection import train_test_split
+
+X = tips[["total_bill", "size"]]
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=1)
+
+lr = LinearRegression().fit(X_train, y_train)
+lr.intercept_, lr.coef_
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+(0.815, array([0.086, 0.185]))
+\end{lstlisting}
+\end{column}
+\begin{column}{0.41\textwidth}
+\small
+\textbf{Reading the coefficients}
+\begin{itemize}
+  \item \code{total\_bill}: +\$0.086 per extra dollar, \emph{holding party size fixed}.
+  \item \code{size}: +\$0.185 per extra person, \emph{holding the bill fixed}.
+\end{itemize}
+\begin{block}{``Holding fixed''}
+\small Each coefficient is the effect of one variable when the others do not change. This is the key idea to
+teach about multiple regression.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Categorical predictors: dummy variables}
+\begin{columns}[T]
+\begin{column}{0.55\textwidth}
+\begin{lstlisting}
+Xd = pd.get_dummies(tips[["total_bill", "size", "smoker", "time"]],
+                    drop_first=True, dtype=int)
+Xd.columns.tolist()
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+['total_bill', 'size', 'smoker_Yes', 'time_Lunch']
+\end{lstlisting}
+\begin{lstlisting}
+m = LinearRegression().fit(Xd_train, y_train)
+dict(zip(Xd.columns, m.coef_.round(3)))
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+{'total_bill': 0.087, 'size': 0.174,
+ 'smoker_Yes': -0.095, 'time_Lunch': 0.087}
+\end{lstlisting}
+\end{column}
+\begin{column}{0.41\textwidth}
+\small
+\begin{itemize}
+  \item A category becomes 0/1 columns; one level (\code{No}, \code{Dinner}) is the \textbf{baseline}.
+  \item \code{smoker\_Yes} $= -0.095$: smokers tip about 10 cents less than non-smokers, other things equal.
+  \item Test $R^2$ barely changes (0.473 vs 0.477): these extra variables add little.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Checking the fit: residuals}
+\begin{columns}[c]
+\begin{column}{0.5\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/L4_residuals.pdf}
+\end{column}
+\begin{column}{0.46\textwidth}
+\small
+Residual $= y_i - \hat y_i$. A good linear model leaves residuals that look like random noise around 0.
+\begin{itemize}
+  \item \textbf{Curve} in the residuals $\Rightarrow$ the relationship is not linear.
+  \item \textbf{Funnel} (spread grows with $\hat y$) $\Rightarrow$ unequal variance; here larger bills have more variable tips.
+\end{itemize}
+\begin{block}{Inference}
+\small For p-values and CIs of coefficients (Day 1 ideas), use \code{statsmodels}: \code{smf.ols("tip \textasciitilde{} total\_bill + size", tips).fit().summary()}.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Where linear regression is used}
+\centering
+\small
+\begin{tabular}{@{}p{3.2cm}p{4.6cm}p{4.6cm}@{}}
+\toprule
+\textbf{Area} & \textbf{Target $Y$} & \textbf{Features $X$}\\
+\midrule
+Agriculture & crop yield & rainfall, temperature, fertiliser\\
+Education & final marks & attendance, assignment scores\\
+Economics & household spending & income, family size, region\\
+Health & blood pressure & age, BMI, salt intake\\
+Environment & air quality (PM2.5) & traffic, wind speed, season\\
+\bottomrule
+\end{tabular}
+
+\vspace{0.8em}
+\begin{exampleblock}{Why it remains the first model to try}
+Fast, interpretable coefficients, a well-understood theory for inference, and a strong baseline that flexible
+methods must beat.
+\end{exampleblock}
+\tryit{Lab sections 1--2: simple and multiple regression on tips, dummies, residual plot, predictions.}
+\end{frame}
+
+\takeaways{
+  \item Least squares fits $\hat y = \hat\beta_0 + \hat\beta_1 x_1 + \dots$; coefficients are effects ``holding others fixed''.
+  \item Encode categories with dummy variables; check residuals.
+  \item Predict only within the range of the data.
+}
+
+\breakslide{\textbf{decision trees}: a flexible model you can draw on the board.}
+
+%% =====================================================================
+\section{Decision trees}
+
+\begin{frame}{How a decision tree works \clock{50--72 min}}
+\begin{columns}[c]
+\begin{column}{0.5\textwidth}
+\small
+A tree asks a sequence of \textbf{yes/no questions} about the features:
+\begin{enumerate}
+  \item Find the split (feature + threshold) that makes the two groups as \textbf{pure} as possible.
+  \item Repeat inside each group.
+  \item Stop at a maximum depth or minimum group size.
+\end{enumerate}
+\textbf{Prediction} at a leaf: the \textbf{mean} of $y$ (regression) or the \textbf{majority class} (classification).
+\end{column}
+\begin{column}{0.46\textwidth}
+\centering
+\begin{tikzpicture}[
+  q/.style={draw=pyblue, fill=pyblue!8, rounded corners=3pt, font=\scriptsize, align=center},
+  l/.style={draw=codegreen, fill=codegreen!12, rounded corners=3pt, font=\scriptsize, align=center},
+  level distance=1.2cm, sibling distance=2.4cm, edge from parent/.style={draw, -{Latex}}]
+  \node[q] {bill $\le$ 24.6?}
+    child {node[q] {bill $\le$ 16.5?}
+      child {node[l] {tip \$2.19}}
+      child {node[l] {tip \$3.10}}}
+    child {node[q] {bill $\le$ 48.2?}
+      child {node[l] {tip \$4.20}}
+      child {node[l] {tip \$7.87}}};
+\end{tikzpicture}
+
+\scriptsize A depth-2 regression tree for tips: left = yes, right = no.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Regression tree in Python}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\begin{lstlisting}
+from sklearn.tree import DecisionTreeRegressor, export_text
+
+tree = DecisionTreeRegressor(max_depth=2, random_state=0)
+tree.fit(X_train, y_train)            # bill and size
+print(export_text(tree, feature_names=list(X.columns)))
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+|--- total_bill <= 24.63
+|   |--- total_bill <= 16.53:  value 2.19
+|   |--- total_bill >  16.53:  value 3.10
+|--- total_bill >  24.63
+|   |--- total_bill <= 48.22:  value 4.20
+|   |--- total_bill >  48.22:  value 7.87
+\end{lstlisting}
+\end{column}
+\begin{column}{0.46\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/L4_tree_steps.pdf}
+
+\small A tree predicts with a \textbf{step function}; linear regression with a straight line.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Classification tree: breast cancer diagnosis}
+\begin{columns}[T]
+\begin{column}{0.42\textwidth}
+\begin{lstlisting}
+from sklearn.datasets import load_breast_cancer
+from sklearn.tree import DecisionTreeClassifier
+
+bc = load_breast_cancer(as_frame=True)
+X, y = bc.data, bc.target    # 569 x 30
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=0, stratify=y)
+
+clf = DecisionTreeClassifier(max_depth=3, random_state=0)
+clf.fit(X_train, y_train)
+clf.score(X_test, y_test)
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+0.916
+\end{lstlisting}
+\small 30 measurements of cell nuclei; target: malignant (212) or benign (357).
+\end{column}
+\begin{column}{0.55\textwidth}
+\centering
+\begin{tikzpicture}[
+  q/.style={draw=pyblue, fill=pyblue!8, rounded corners=3pt, font=\scriptsize, align=center},
+  m/.style={draw=red!60!black, fill=red!10, rounded corners=3pt, font=\scriptsize, align=center},
+  b/.style={draw=codegreen, fill=codegreen!12, rounded corners=3pt, font=\scriptsize, align=center},
+  level distance=1.45cm, edge from parent/.style={draw, -{Latex}},
+  level 1/.style={sibling distance=3.6cm}, level 2/.style={sibling distance=1.8cm}]
+  \node[q] {worst perimeter $\le$ 106.1?\\ 426 tumours [159 M, 267 B]}
+    child {node[q] {worst concave\\ points $\le$ 0.134?\\ {[11 M, 248 B]}}
+      child {node[b] {benign\\ {[1, 239]}}}
+      child {node[q] {texture\\ {[10, 9]}}}}
+    child {node[q] {worst concave\\ points $\le$ 0.142?\\ {[148 M, 19 B]}}
+      child {node[q] {radius\\ {[20, 17]}}}
+      child {node[m] {malignant\\ {[128, 2]}}}};
+\end{tikzpicture}
+
+\scriptsize First levels of the fitted tree (left = yes). Counts are [malignant, benign] in the training data; blue nodes split further.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Tree depth controls over- and underfitting}
+\begin{columns}[c]
+\begin{column}{0.5\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/L4_depth.pdf}
+\end{column}
+\begin{column}{0.46\textwidth}
+\small
+\begin{itemize}
+  \item Depth 1--2: too simple (underfit).
+  \item Depth 3: best test accuracy (0.916).
+  \item Depth $\ge 5$: training accuracy 100\%, test accuracy falls: the tree has \textbf{memorised} the training data.
+\end{itemize}
+\begin{block}{Controls}
+\small \code{max\_depth}, \code{min\_samples\_leaf}; choose by cross-validation (L3).
+\end{block}
+\end{column}
+\end{columns}
+\tryit{Lab section 3: regression and classification trees; plot the tree; vary \code{max\_depth}.}
+\end{frame}
+
+\quickcheck{A fully grown tree has training accuracy 1.00 and test accuracy 0.90. A depth-3 tree has 0.98 and 0.92. Which do you choose, and why?}{The \textbf{depth-3 tree}: better on unseen data, and much easier to explain. The full tree overfits.}
+
+%% =====================================================================
+\section{Model evaluation and interpretation}
+
+\begin{frame}[fragile]{Evaluating regression models \clock{72--87 min}}
+\begin{columns}[T]
+\begin{column}{0.55\textwidth}
+\begin{lstlisting}
+from sklearn.metrics import (mean_absolute_error,
+                             mean_squared_error, r2_score)
+
+for name, m in [("linear", lr),
+                ("tree, depth 3", DecisionTreeRegressor(max_depth=3, random_state=0)),
+                ("tree, full", DecisionTreeRegressor(random_state=0))]:
+    p = m.fit(X_train, y_train).predict(X_test)
+    print(name, mean_absolute_error(y_test, p),
+          mean_squared_error(y_test, p) ** 0.5, r2_score(y_test, p))
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+model           MAE    RMSE   test R^2   (train R^2)
+linear         0.82    1.15    0.48        0.46
+tree, depth 3  0.77    1.04    0.57        0.56
+tree, full     0.89    1.18    0.45        0.99
+\end{lstlisting}
+\end{column}
+\begin{column}{0.41\textwidth}
+\small
+\begin{tabular}{@{}lp{3.4cm}@{}}
+\toprule
+\textbf{MAE} & average absolute error, in \$\\
+\textbf{RMSE} & typical error, in \$; penalises big misses\\
+$R^2$ & share of variation explained (1 = perfect)\\
+\bottomrule
+\end{tabular}
+\vspace{0.4em}
+\begin{itemize}
+  \item A depth-3 tree beats the line here.
+  \item The full tree: $R^2 = 0.99$ on training but 0.45 on test: \textbf{overfitting}.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Evaluating classifiers: the confusion matrix}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\begin{lstlisting}
+from sklearn.metrics import confusion_matrix, classification_report
+pred = clf.predict(X_test)
+confusion_matrix(y_test, pred)
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+                 predicted malignant  predicted benign
+true malignant          48                  5
+true benign              7                 83
+\end{lstlisting}
+\begin{lstlisting}
+print(classification_report(y_test, pred,
+      target_names=bc.target_names))
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+           precision  recall
+malignant     0.87     0.91
+benign        0.94     0.92
+accuracy                0.92
+\end{lstlisting}
+\end{column}
+\begin{column}{0.44\textwidth}
+\small
+\begin{itemize}
+  \item \textbf{Accuracy}: $(48 + 83)/143 = 0.92$.
+  \item \textbf{Recall} (malignant): $48/53 = 0.91$: share of cancers we detect.
+  \item \textbf{Precision} (malignant): $48/55 = 0.87$: share of ``malignant'' predictions that are right.
+\end{itemize}
+\begin{alertblock}{Not all errors are equal}
+\small 5 cancers were called benign. In medicine, missing a cancer is far worse than a false alarm, so
+accuracy alone is not enough.
+\end{alertblock}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Interpreting models}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{block}{Linear regression}
+\small
+\begin{itemize}
+  \item Coefficients: change in $\hat y$ per unit of $x_j$, others fixed.
+  \item Compare sizes only after standardising features.
+\end{itemize}
+\end{block}
+\begin{block}{Decision tree}
+\small
+\begin{itemize}
+  \item Read the rules from root to leaf.
+  \item \textbf{Feature importance}: how much each feature reduces impurity.
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{lstlisting}
+imp = pd.Series(clf.feature_importances_,
+                index=X.columns)
+imp.sort_values(ascending=False).head(4)
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+worst perimeter         0.791
+worst concave points    0.115
+worst radius            0.040
+worst texture           0.032
+\end{lstlisting}
+\small One feature (tumour perimeter) does most of the work: a useful, explainable finding.
+\end{column}
+\end{columns}
+\tryit{Lab section 4: compare linear regression and trees with MAE, RMSE, $R^2$; confusion matrix and feature importance.}
+\end{frame}
+
+\takeaways{
+  \item Regression: report MAE/RMSE (in units of $y$) and $R^2$ on \textbf{test} data.
+  \item Classification: accuracy + confusion matrix; think about which error is worse.
+  \item Linear models explain through coefficients; trees through rules and feature importance.
+}
+
+%% =====================================================================
+\section{Wrap-up}
+
+\begin{frame}{Summary}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\small
+\begin{itemize}
+  \item \textbf{Linear regression}: least squares, coefficients ``holding others fixed'', dummies, residuals.
+  \item \textbf{Decision trees}: recursive yes/no splits; mean (regression) or majority class (classification) at leaves.
+  \item \code{max\_depth} controls over/underfitting.
+  \item \textbf{Evaluate} on test data: MAE, RMSE, $R^2$; accuracy, precision, recall.
+  \item Same \code{fit} / \code{predict} code for every model.
+\end{itemize}
+\end{column}
+\begin{column}{0.44\textwidth}
+\begin{block}{Tomorrow (Day 3)}
+\small
+\textbf{L5}: the big picture of machine learning.\\
+\textbf{L6}: common algorithms (linear models, trees, KNN, SVM) and cross-validation.
+\end{block}
+\begin{block}{Teaching idea}
+\small Let students build a tree by hand on 10 rows of data before using Python.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[standout]
+Questions?\\[1em]
+\normalsize Now open Lab L4 in Google Colab:\\[0.3em]\footnotesize\href{https://colab.research.google.com/github/yadavrishikesh/MMTTP-teacher-training-2026/blob/main/Day2/lab/L4-Lab.ipynb}{\color{white}\texttt{github.com/yadavrishikesh/MMTTP-teacher-training-2026}}
+\end{frame}
+
+\end{document}

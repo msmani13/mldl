@@ -4,66 +4,12 @@
 %% Duration: ~90 minutes.  Compile: latexmk -pdf L1-Python-for-Statistics.tex
 %% Companion lab: ../lab/L1-Python-Lab.ipynb (runs in Google Colab)
 %% ================================================================
-\documentclass[10pt, aspectratio=169, hyperref={colorlinks=true,linkcolor=blue,urlcolor=blue}]{beamer}
-
-\usetheme[progressbar=frametitle]{metropolis}
-\usepackage{appendixnumberbeamer}
-\usepackage{booktabs}
-\usepackage{graphicx}
-\usepackage{xcolor}
-\usepackage{listings}
-\usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta,shapes.geometric}
-
-%% ---- Colours --------------------------------------------------------
-\definecolor{pyblue}{HTML}{306998}
-\definecolor{pyyellow}{HTML}{FFD43B}
-\definecolor{codebg}{HTML}{F7F7F4}
-\definecolor{codegreen}{HTML}{2F6F5E}
-\definecolor{codegrey}{HTML}{7C8296}
-\definecolor{codestr}{HTML}{A6802D}
-\definecolor{alertbg}{HTML}{FDF3E1}
-
-%% ---- Python listings ------------------------------------------------
-\lstdefinestyle{py}{
-  language=Python,
-  basicstyle=\scriptsize\ttfamily,
-  keywordstyle=\color{pyblue}\bfseries,
-  commentstyle=\color{codegrey}\itshape,
-  stringstyle=\color{codestr},
-  backgroundcolor=\color{codebg},
-  frame=single, rulecolor=\color{codebg!70!black},
-  showstringspaces=false, breaklines=true,
-  columns=fullflexible, keepspaces=true,
-  morekeywords={True,False,None,as,with,lambda,self},
-  xleftmargin=4pt, xrightmargin=4pt, aboveskip=4pt, belowskip=2pt,
-}
-\lstdefinestyle{out}{
-  basicstyle=\scriptsize\ttfamily\color{codegreen},
-  backgroundcolor=\color{white}, frame=leftline, rulecolor=\color{codegreen},
-  columns=fullflexible, keepspaces=true, breaklines=true,
-  xleftmargin=6pt, aboveskip=0pt, belowskip=2pt,
-}
-\lstset{style=py}
-
-%% ---- Little helpers -------------------------------------------------
-\newcommand{\code}[1]{\texttt{\color{pyblue}#1}}
-\newcommand{\tryit}[1]{%
-  \begin{alertblock}{Try it in the lab notebook}#1\end{alertblock}}
-\newcommand{\clock}[1]{\hfill{\footnotesize\color{codegrey}[#1]}}
-
-\setbeamercolor{block title alerted}{fg=white,bg=codestr}
-\setbeamercolor{block body alerted}{bg=alertbg}
-\setbeamercolor{block title}{fg=white,bg=pyblue}
-\setbeamercolor{block body}{bg=pyblue!6}
+\documentclass[10pt, aspectratio=169, hyperref={colorlinks=true,urlcolor=blue}]{beamer}
+\input{../../common/mmttp-preamble.tex}
 
 \title{Introduction to Python Programming\\for Statistical Analysis}
 \subtitle{MMTTP Teacher Training 2026 \quad$\cdot$\quad Day 1, Lecture 1}
 \date{1 December 2026}
-\author{Rishikesh Yadav}
-\institute{School of Mathematical and Statistical Sciences, IIT Mandi}
-
-\hypersetup{linkcolor=.}
 \begin{document}
 
 \maketitle
@@ -80,6 +26,7 @@
 0--10   & Why Python for statistics? Setting up Colab\\
 10--30  & Python basics: types, control flow, functions\\
 30--45  & Built-in data structures: list, tuple, dict, set\\
+\multicolumn{2}{@{}l}{\color{codestr}\quad 5-minute break}\\
 45--60  & \textbf{NumPy}: arrays and vectorised computing\\
 60--78  & \textbf{Pandas}: tabular data analysis\\
 78--88  & \textbf{Matplotlib}: plotting\\
@@ -458,6 +405,14 @@ the reason. Most common for beginners: \code{NameError} (typo / cell not run),
 \tryit{Section 1: variables, f-strings, a loop that classifies p-values, and your own \code{zscore()} function.}
 \end{frame}
 
+\quickcheck{What do \code{7 // 2}, \code{7 \% 2} and \code{[10, 20, 30][1:]} return?}{\code{3} (floor division), \code{1} (remainder), \code{[20, 30]} (slices start at index 1 and run to the end).}
+
+\takeaways{
+  \item Python reads like pseudo-code; \textbf{indentation} defines blocks.
+  \item Use \textbf{f-strings} to report results, \textbf{functions} to reuse calculations.
+  \item Read errors from the \textbf{last line} of the traceback.
+}
+
 %% =====================================================================
 \section{Built-in data structures}
 
@@ -626,6 +581,14 @@ Counter(blood).most_common(2)
 \tryit{Section 2: slicing, a frequency table by hand, and a dictionary of summary statistics.}
 \end{frame}
 
+\takeaways{
+  \item \textbf{list} = sequence, \textbf{tuple} = fixed record, \textbf{dict} = lookup by name, \textbf{set} = unique values.
+  \item Indexing starts at \textbf{0}; a slice \code{x[a:b]} excludes \code{b}.
+  \item \code{b = a} does not copy: use \code{.copy()}.
+}
+
+\breakslide{fast numerical computing with \textbf{NumPy}, then tables with \textbf{Pandas}.}
+
 %% =====================================================================
 \section{NumPy: numerical arrays}
 
@@ -793,43 +756,6 @@ array([165.25, 169.5 , 174.25])
 \end{columns}
 \end{frame}
 
-\begin{frame}[fragile]{Broadcasting: standardising a data matrix}
-\begin{columns}[T]
-\begin{column}{0.54\textwidth}
-\begin{lstlisting}
-mu = X.mean(axis=0)            # shape (2,)
-sd = X.std(axis=0, ddof=1)     # shape (2,)
-Z  = (X - mu) / sd             # (4,2) - (2,)
-Z.round(2)
-\end{lstlisting}
-\begin{lstlisting}[style=out]
-array([[-1.13, -1.02],
-       [ 0.23,  0.19],
-       [ 1.25,  1.3 ],
-       [-0.34, -0.47]])
-\end{lstlisting}
-\begin{lstlisting}
-Z.mean(axis=0).round(10), Z.std(axis=0, ddof=1)
-\end{lstlisting}
-\begin{lstlisting}[style=out]
-(array([0., 0.]), array([1., 1.]))
-\end{lstlisting}
-\end{column}
-\begin{column}{0.42\textwidth}
-\small
-\textbf{Broadcasting}: when shapes differ, NumPy ``stretches'' the smaller array along the missing
-dimension, without copying it.
-
-\vspace{0.5em}
-Here the row vector \code{mu} is subtracted from \emph{every row} of \code{X}:
-\[
-z_{ij} = \frac{x_{ij} - \bar{x}_j}{s_j}.
-\]
-One line, no loops, any $n$ and $p$.
-\end{column}
-\end{columns}
-\end{frame}
-
 \begin{frame}[fragile]{Random numbers and simulation}
 \begin{columns}[T]
 \begin{column}{0.5\textwidth}
@@ -884,41 +810,10 @@ A skewed population, yet $\bar X$ is close to normal.
 \includegraphics[width=\linewidth]{figures/clt.pdf}
 \end{column}
 \end{columns}
+\tryit{Section 3: array creation, masks, summaries with \code{axis}, and the CLT simulation.}
 \end{frame}
 
-\begin{frame}[fragile]{Linear algebra: least squares in NumPy}
-\begin{columns}[T]
-\begin{column}{0.54\textwidth}
-\begin{lstlisting}
-rng = np.random.default_rng(7)
-n = 100
-x = rng.uniform(0, 10, n)
-y = 2.0 + 0.5 * x + rng.normal(0, 1, n)
-
-X = np.column_stack([np.ones(n), x])  # design
-beta, *_ = np.linalg.lstsq(X, y, rcond=None)
-beta.round(3)
-\end{lstlisting}
-\begin{lstlisting}[style=out]
-array([2.008, 0.472])   # true values: 2.0, 0.5
-\end{lstlisting}
-\end{column}
-\begin{column}{0.42\textwidth}
-\small
-Solves $\hat\beta = \arg\min_\beta \|y - X\beta\|^2$,
-i.e.\ $\hat\beta = (X^\top X)^{-1}X^\top y$, in a numerically stable way.
-
-\vspace{0.4em}
-Other useful routines: \code{np.linalg.inv}, \code{solve}, \code{det}, \code{eig}, \code{svd}.
-
-\vspace{0.4em}
-\begin{block}{Coming up}
-Linear regression in depth is \textbf{Lecture 4} (Day 2).
-\end{block}
-\end{column}
-\end{columns}
-\tryit{Section 3: array creation, masks, standardisation by broadcasting, and the CLT simulation.}
-\end{frame}
+\quickcheck{\code{X} has shape (100, 3): 100 students, 3 exam scores. What do \code{X.mean(axis=0)} and \code{X.mean(axis=1)} give?}{\code{axis=0}: 3 numbers, the mean of each \textbf{exam} (column). \\ \code{axis=1}: 100 numbers, the mean of each \textbf{student} (row).}
 
 %% =====================================================================
 \section{Pandas: data analysis with tables}
@@ -1142,43 +1037,13 @@ Lunch  No         45  16.09  3.90
 \end{tikzpicture}
 
 \vspace{0.4em}
-\small Also: \code{value\_counts()}, \code{pd.crosstab()}, \code{pivot\_table()}.
+\small Also: \code{value\_counts()}, \code{pd.crosstab()}, \code{merge()}.
 \end{column}
 \end{columns}
+\tryit{Section 4: load the data, check missing values, filter, create \code{tip\_pct}, and a grouped summary.}
 \end{frame}
 
-\begin{frame}[fragile]{Sorting, counting, combining tables}
-\begin{columns}[T]
-\begin{column}{0.5\textwidth}
-\begin{lstlisting}
-tips.sort_values("tip_pct", ascending=False).head(3)
-tips["day"].value_counts()
-pd.crosstab(tips["day"], tips["time"])
-\end{lstlisting}
-\begin{lstlisting}[style=out]
-time  Dinner  Lunch
-day
-Fri       12      7
-Sat       87      0
-Sun       76      0
-Thur       1     61
-\end{lstlisting}
-\end{column}
-\begin{column}{0.46\textwidth}
-\begin{lstlisting}
-days = pd.DataFrame({
-    "day": ["Thur", "Fri", "Sat", "Sun"],
-    "weekend": [False, False, True, True]})
-tips2 = tips.merge(days, on="day", how="left")
-tips2.groupby("weekend")["tip_pct"].mean()
-\end{lstlisting}
-\small
-\code{merge} works like SQL joins (\code{left}, \code{inner}, \code{outer});
-\code{pd.concat} stacks tables.
-\end{column}
-\end{columns}
-\tryit{Section 4: load the data, check missing values, filter, create \code{tip\_pct}, and a grouped summary table.}
-\end{frame}
+\quickcheck{For a DataFrame with the default index 0, 1, 2, \ldots, how many rows do \code{df.iloc[0:3]} and \code{df.loc[0:3]} return?}{\code{iloc[0:3]}: \textbf{3} rows (positions 0, 1, 2; end excluded). \\ \code{loc[0:3]}: \textbf{4} rows (labels 0 to 3; end included).}
 
 %% =====================================================================
 \section{Matplotlib: visualising data}
@@ -1269,6 +1134,12 @@ tips.boxplot(column="tip_pct", by="day")
 \tryit{Section 5: histogram with mean and median lines, scatter coloured by group, and a 2$\times$2 panel.}
 \end{frame}
 
+\takeaways{
+  \item \textbf{NumPy}: whole-array operations, \code{axis}, boolean masks, seeded random numbers.
+  \item \textbf{Pandas}: \code{read\_csv}, \code{loc}/\code{iloc}, filters, \code{groupby}.
+  \item \textbf{Matplotlib}: \code{fig, ax = plt.subplots()}, then \code{ax.hist / scatter / boxplot}; always label axes.
+}
+
 %% =====================================================================
 \section{Putting it together}
 
@@ -1352,7 +1223,7 @@ Results change every run & no seed $\rightarrow$ \code{np.random.default\_rng(se
 \begin{itemize}\small
   \item \textbf{Python core}: types, f-strings, \code{if}/\code{for}, comprehensions, functions.
   \item \textbf{Containers}: list (sequence), tuple (record), dict (lookup), set (unique).
-  \item \textbf{NumPy}: vectorised arrays, \code{axis}, masks, broadcasting, seeded simulation, \code{lstsq}.
+  \item \textbf{NumPy}: vectorised arrays, \code{axis}, masks, seeded simulation.
   \item \textbf{Pandas}: \code{read\_csv}, \code{loc}/\code{iloc}, filtering, missing data, \code{groupby}, \code{merge}.
   \item \textbf{Matplotlib}: \code{fig, ax = plt.subplots()}, then \code{ax.hist/scatter/boxplot}.
 \end{itemize}

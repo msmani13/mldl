@@ -4,69 +4,16 @@
 %% Duration: ~90 minutes.  Compile: latexmk -pdf L2-Statistical-Inference.tex
 %% Figures: figures/make_figures_L2.py    Lab: ../lab/L2-Lab.ipynb
 %% ================================================================
-\documentclass[10pt, aspectratio=169, hyperref={colorlinks=true,linkcolor=blue,urlcolor=blue}]{beamer}
-
-\usetheme[progressbar=frametitle]{metropolis}
-\usepackage{appendixnumberbeamer}
-\usepackage{booktabs}
-\usepackage{graphicx}
-\usepackage{xcolor}
-\usepackage{listings}
-\usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta,shapes.geometric}
-
-%% ---- Colours --------------------------------------------------------
-\definecolor{pyblue}{HTML}{306998}
-\definecolor{pyyellow}{HTML}{FFD43B}
-\definecolor{codebg}{HTML}{F7F7F4}
-\definecolor{codegreen}{HTML}{2F6F5E}
-\definecolor{codegrey}{HTML}{7C8296}
-\definecolor{codestr}{HTML}{A6802D}
-\definecolor{alertbg}{HTML}{FDF3E1}
-
-%% ---- Python listings ------------------------------------------------
-\lstdefinestyle{py}{
-  language=Python,
-  basicstyle=\scriptsize\ttfamily,
-  keywordstyle=\color{pyblue}\bfseries,
-  commentstyle=\color{codegrey}\itshape,
-  stringstyle=\color{codestr},
-  backgroundcolor=\color{codebg},
-  frame=single, rulecolor=\color{codebg!70!black},
-  showstringspaces=false, breaklines=true,
-  columns=fullflexible, keepspaces=true,
-  morekeywords={True,False,None,as,with,lambda,self},
-  xleftmargin=4pt, xrightmargin=4pt, aboveskip=4pt, belowskip=2pt,
-}
-\lstdefinestyle{out}{
-  basicstyle=\scriptsize\ttfamily\color{codegreen},
-  backgroundcolor=\color{white}, frame=leftline, rulecolor=\color{codegreen},
-  columns=fullflexible, keepspaces=true, breaklines=true,
-  xleftmargin=6pt, aboveskip=0pt, belowskip=2pt,
-}
-\lstset{style=py}
-
-%% ---- Little helpers -------------------------------------------------
-\newcommand{\code}[1]{\texttt{\color{pyblue}#1}}
-\newcommand{\tryit}[1]{%
-  \begin{alertblock}{Try it in the lab notebook}#1\end{alertblock}}
-\newcommand{\clock}[1]{\hfill{\footnotesize\color{codegrey}[#1]}}
-
-\setbeamercolor{block title alerted}{fg=white,bg=codestr}
-\setbeamercolor{block body alerted}{bg=alertbg}
-\setbeamercolor{block title}{fg=white,bg=pyblue}
-\setbeamercolor{block body}{bg=pyblue!6}
+\documentclass[10pt, aspectratio=169, hyperref={colorlinks=true,urlcolor=blue}]{beamer}
+\input{../../common/mmttp-preamble.tex}
 
 \title{Statistical Inference:\\Estimation and Hypothesis Testing}
 \subtitle{MMTTP Teacher Training 2026 \quad$\cdot$\quad Day 1, Lecture 2}
 \date{1 December 2026}
-\author{Rishikesh Yadav}
-\institute{School of Mathematical and Statistical Sciences, IIT Mandi}
 
 \newcommand{\E}{\mathbb{E}}
 \newcommand{\Var}{\mathrm{Var}}
 
-\hypersetup{linkcolor=.}
 \begin{document}
 
 \maketitle
@@ -84,6 +31,7 @@
 5--20   & Population and sample; sampling concepts\\
 20--33  & Point estimation\\
 33--48  & Interval estimation (confidence intervals)\\
+\multicolumn{2}{@{}l}{\color{codestr}\quad 5-minute break}\\
 48--60  & Hypothesis testing: $H_0$, $H_1$, $\alpha$, p-value, errors\\
 60--72  & Parametric tests ($t$, $\chi^2$, proportions)\\
 72--82  & Non-parametric tests\\
@@ -106,11 +54,11 @@ By the end of this lecture you should be able to:
 \begin{enumerate}
   \item Distinguish \textbf{population, sample, parameter, statistic} and describe common sampling designs.
   \item Explain the \textbf{sampling distribution} and the \textbf{standard error}; use the CLT.
-  \item Judge \textbf{point estimators} (bias, variance, MSE) and compute an MLE.
+  \item Judge \textbf{point estimators} by bias and variance.
   \item Construct and correctly interpret \textbf{confidence intervals} (mean, proportion, bootstrap).
   \item Set up $H_0$ and $H_1$; explain \textbf{significance level}, \textbf{p-value}, Type I/II errors and power.
   \item Choose and run \textbf{parametric} and \textbf{non-parametric} tests in Python.
-  \item \textbf{Interpret} and report test results honestly (effect sizes, CIs, multiple testing).
+  \item \textbf{Interpret} and report test results (effect size, CI, context).
 \end{enumerate}
 \end{frame}
 
@@ -282,6 +230,8 @@ len(srs), len(strat), len(syst)
 \end{columns}
 \end{frame}
 
+\quickcheck{A survey of $n = 100$ farmers gives $\mathrm{SE} = 4$ kg for the mean yield. What SE do you expect with $n = 400$?}{$\mathrm{SE} = \sigma/\sqrt n$: four times the sample size halves the SE, so about \textbf{2 kg}. \\ (A biased sampling design would \emph{not} be fixed by a larger $n$.)}
+
 %% =====================================================================
 \section{Point estimation}
 
@@ -335,79 +285,13 @@ x.var(axis=1, ddof=1).mean().round(3)  # divide by n-1
 \begin{column}{0.41\textwidth}
 \small
 \begin{itemize}
-  \item $\hat\sigma^2_{\text{MLE}} = \frac1n\sum(x_i-\bar x)^2$ is \textbf{biased} downward.
+  \item $\hat\sigma^2 = \frac1n\sum(x_i-\bar x)^2$ is \textbf{biased} downward.
   \item $s^2 = \frac{1}{n-1}\sum(x_i-\bar x)^2$ is \textbf{unbiased}.
   \item The bias vanishes as $n$ grows: both are \textbf{consistent}.
 \end{itemize}
 \begin{exampleblock}{Teaching tip}
 Simulation turns an algebraic proof into something students can \emph{see} in 3 lines.
 \end{exampleblock}
-\end{column}
-\end{columns}
-\end{frame}
-
-\begin{frame}[fragile]{Comparing estimators: mean vs median}
-\begin{columns}[T]
-\begin{column}{0.56\textwidth}
-\begin{lstlisting}
-rng = np.random.default_rng(2)
-x = rng.normal(50, 10, size=(20_000, 25))
-m, md = x.mean(axis=1), np.median(x, axis=1)
-
-for name, est in [("mean", m), ("median", md)]:
-    bias = est.mean() - 50
-    sd   = est.std(ddof=1)
-    mse  = ((est - 50) ** 2).mean()
-    print(f"{name:6s} bias={bias:6.3f} SD={sd:.3f} MSE={mse:.3f}")
-\end{lstlisting}
-\begin{lstlisting}[style=out]
-mean   bias= 0.015 SD=1.989 MSE=3.957
-median bias= 0.017 SD=2.475 MSE=6.123
-\end{lstlisting}
-\end{column}
-\begin{column}{0.40\textwidth}
-\small
-\begin{itemize}
-  \item For \textbf{normal} data both are unbiased, but the mean is more \textbf{efficient} (theory: $\Var(\text{median}) \approx \frac{\pi}{2}\Var(\bar X)$).
-  \item For heavy-tailed data or outliers the \textbf{median} can win: robustness.
-  \item ``Best'' depends on the model and the loss (MSE).
-\end{itemize}
-\end{column}
-\end{columns}
-\end{frame}
-
-\begin{frame}[fragile]{Maximum likelihood estimation (MLE)}
-\begin{columns}[T]
-\begin{column}{0.5\textwidth}
-\small
-Choose $\theta$ that makes the observed data most probable:
-\[
-\hat\theta_{\text{MLE}} = \arg\max_\theta \; \ell(\theta) = \sum_{i=1}^n \log f(x_i;\theta).
-\]
-\textbf{Example}: $X_i \sim \text{Exp}(\lambda)$, $\ell(\lambda) = n\log\lambda - \lambda\sum x_i$, so
-$\hat\lambda = 1/\bar x$.
-
-\vspace{0.4em}
-MLEs are consistent and asymptotically normal and efficient under regularity conditions.
-\end{column}
-\begin{column}{0.46\textwidth}
-\begin{lstlisting}
-rng = np.random.default_rng(3)
-y = rng.exponential(scale=1/0.5, size=200)
-lam_hat = 1 / y.mean()
-lam_hat.round(3)          # true rate 0.5
-\end{lstlisting}
-\begin{lstlisting}[style=out]
-0.44
-\end{lstlisting}
-\begin{lstlisting}
-from scipy import stats
-loc, scale = stats.expon.fit(y, floc=0)
-(1 / scale).round(3)      # same answer
-\end{lstlisting}
-\begin{lstlisting}[style=out]
-0.44
-\end{lstlisting}
 \end{column}
 \end{columns}
 \end{frame}
@@ -543,6 +427,16 @@ and use the spread. Works when no formula exists.
 \tryit{Lab section 2: bias and MSE by simulation, a $t$-interval, and your own bootstrap loop.}
 \end{frame}
 
+\quickcheck{A 95\% CI for the mean study time is (3.1, 4.5) hours. Is it correct to say ``there is a 95\% chance that $\mu$ is between 3.1 and 4.5''?}{\textbf{No.} $\mu$ is fixed. The \emph{method} captures $\mu$ in 95\% of repeated samples; this particular interval either contains $\mu$ or not. \\ Say: ``we are 95\% confident that $\mu$ lies between 3.1 and 4.5 hours.''}
+
+\takeaways{
+  \item Statistic $\ne$ parameter; the gap is \textbf{sampling error}, measured by the SE.
+  \item Good estimators: small \textbf{bias} and small \textbf{variance}.
+  \item CI = estimate $\pm$ critical value $\times$ SE; 95\% describes the \textbf{procedure}.
+}
+
+\breakslide{\textbf{hypothesis testing}: $H_0$ and $H_1$, significance level, p-value, and common tests.}
+
 %% =====================================================================
 \section{Hypothesis testing: the framework}
 
@@ -633,37 +527,6 @@ Do not reject & correct & \textcolor{codestr}{Type II error ($\beta$)}\\
 \end{columns}
 \end{frame}
 
-\begin{frame}[fragile]{Checking $\alpha$ and power by simulation}
-\begin{columns}[T]
-\begin{column}{0.55\textwidth}
-\begin{lstlisting}
-def reject_rate(delta, n=25, reps=4000, seed=9):
-    rng = np.random.default_rng(seed)
-    p = [stats.ttest_1samp(rng.normal(delta, 1, n), 0).pvalue
-         for _ in range(reps)]
-    return np.mean(np.array(p) < 0.05)
-
-for d in [0, 0.2, 0.5, 0.8]:
-    print(d, reject_rate(d))
-\end{lstlisting}
-\begin{lstlisting}[style=out]
-0    0.054     # H0 true: Type I error rate ~ alpha
-0.2  0.17      # small effect: low power
-0.5  0.67
-0.8  0.97      # large effect: high power
-\end{lstlisting}
-\end{column}
-\begin{column}{0.41\textwidth}
-\small
-\begin{itemize}
-  \item Under $H_0$ the test rejects about 5\% of the time: exactly what $\alpha$ promises.
-  \item With $n = 25$, a small effect ($\delta = 0.2\sigma$) is detected only 17\% of the time.
-  \item \textbf{Plan $n$ before collecting data} so that power is about 80\% for the smallest effect that matters.
-\end{itemize}
-\end{column}
-\end{columns}
-\end{frame}
-
 \begin{frame}{The p-value}
 \begin{columns}[c]
 \begin{column}{0.5\textwidth}
@@ -693,6 +556,8 @@ $\times$ a measure of the size or importance of an effect
 \end{columns}
 \end{frame}
 
+\quickcheck{A test gives $p = 0.03$ at $\alpha = 0.05$. Which statement is correct? \\[0.3em] \normalsize (a) $P(H_0 \text{ true}) = 0.03$ \quad (b) if $H_0$ were true, data this extreme would occur about 3\% of the time \quad (c) the effect is large}{\textbf{(b).} We reject $H_0$ at the 5\% level. The p-value says nothing about the probability of $H_0$ or the size of the effect.}
+
 %% =====================================================================
 \section{Parametric tests}
 
@@ -711,7 +576,7 @@ Small samples & needs normality & safer choice\\
 One sample / paired & one-sample / paired $t$ & sign test, Wilcoxon signed-rank\\
 Two groups & two-sample (Welch) $t$ & Mann--Whitney $U$ (Wilcoxon rank-sum)\\
 $k$ groups & one-way ANOVA ($F$) & Kruskal--Wallis\\
-Categorical & $\chi^2$, $z$-test for proportions & Fisher's exact, permutation tests\\
+Categorical & $\chi^2$, test for a proportion & Fisher's exact test\\
 \bottomrule
 \end{tabular}
 \end{frame}
@@ -885,6 +750,12 @@ Look at the data (histogram, Q--Q plot) first. Formal normality tests reject tri
 \tryit{Lab section 3: one-sample, Welch and paired $t$-tests and a $\chi^2$ test on the tips data.}
 \end{frame}
 
+\takeaways{
+  \item One mean: one-sample $t$. Two groups: \textbf{Welch} $t$. Same subjects twice: \textbf{paired} $t$.
+  \item Two categorical variables: $\chi^2$ test (expected counts $\ge 5$).
+  \item Check assumptions by \textbf{looking} at the data (histogram, Q--Q plot).
+}
+
 %% =====================================================================
 \section{Non-parametric tests}
 
@@ -930,39 +801,31 @@ Less information used $\Rightarrow$ less power.
 \end{columns}
 \end{frame}
 
-\begin{frame}[fragile]{More than two groups, and permutation tests}
+\begin{frame}[fragile]{More than two groups: ANOVA and Kruskal--Wallis}
 \begin{columns}[T]
-\begin{column}{0.5\textwidth}
-\textbf{Tip \% across the four days}
+\begin{column}{0.56\textwidth}
+\textbf{Does tip \% differ across the four days?}
 \begin{lstlisting}
 groups = [tips.loc[tips["day"] == d, "tip_pct"]
           for d in ["Thur", "Fri", "Sat", "Sun"]]
-stats.f_oneway(*groups)     # ANOVA (parametric)
-stats.kruskal(*groups)      # Kruskal-Wallis
+stats.f_oneway(*groups)     # one-way ANOVA (parametric)
+stats.kruskal(*groups)      # Kruskal-Wallis (rank-based)
 \end{lstlisting}
 \begin{lstlisting}[style=out]
 F_onewayResult(statistic=0.848, pvalue=0.469)
 KruskalResult(statistic=1.837, pvalue=0.607)
 \end{lstlisting}
-\small Both: no evidence that tip \% depends on the day.
 \end{column}
-\begin{column}{0.46\textwidth}
-\textbf{Permutation test} (lunch vs dinner)
-\begin{lstlisting}
-diff = lambda a, b: np.mean(a) - np.mean(b)
-res = stats.permutation_test((L.values, D.values), diff,
-        n_resamples=10_000, random_state=1)
-res.statistic, res.pvalue
-\end{lstlisting}
-\begin{lstlisting}[style=out]
-(0.461, 0.593)
-\end{lstlisting}
+\begin{column}{0.40\textwidth}
 \small
-If $H_0$ (no difference) holds, the labels ``lunch''/``dinner'' are exchangeable: shuffle them many times
-and see how often the difference is as large as observed. No distributional assumption.
+\begin{itemize}
+  \item $H_0$: all groups have the same mean (ANOVA) / the same distribution (Kruskal--Wallis).
+  \item Both $p > 0.05$: no evidence that tip \% depends on the day.
+  \item When both tests agree, the conclusion is robust to the normality assumption.
+\end{itemize}
 \end{column}
 \end{columns}
-\tryit{Lab section 4: Mann--Whitney, Wilcoxon, Kruskal--Wallis, and a permutation test written by hand.}
+\tryit{Lab section 4: Mann--Whitney, Wilcoxon signed-rank and Kruskal--Wallis on the tips data.}
 \end{frame}
 
 \begin{frame}{Which test should I use?}
@@ -983,7 +846,6 @@ and see how often the difference is as large as observed. No distributional assu
   \node[a] (two2) at (-2.6,-5.15) {Mann--Whitney $U$};
   \node[a] (k1) at (0.9,-4.0) {one-way ANOVA};
   \node[a] (k2) at (0.9,-5.15) {Kruskal--Wallis};
-  \node[a, draw=codestr, fill=codestr!12] (perm) at (4.3,-4.55) {any case:\\ permutation /\\ bootstrap};
   \draw[-{Latex}] (type) -- (grp); \draw[-{Latex}] (type) -- (cat);
   \draw[-{Latex}] (grp) -- (one); \draw[-{Latex}] (grp) -- (two); \draw[-{Latex}] (grp) -- (k);
   \draw[-{Latex}] (one) -- (one1); \draw[-{Latex}] (two) -- (two1); \draw[-{Latex}] (k) -- (k1);
@@ -991,6 +853,8 @@ and see how often the difference is as large as observed. No distributional assu
   \node[lab, right] at (-2.55,-4.55) {skewed / small $n$ / outliers};
 \end{tikzpicture}
 \end{frame}
+
+\quickcheck{Marks of 12 students before and after a remedial class; the differences are skewed with one outlier. Which test?}{The data are \textbf{paired}, and small and skewed: use the \textbf{Wilcoxon signed-rank test} (\code{stats.wilcoxon(after, before)}). With many students and roughly normal differences, the paired $t$-test is fine.}
 
 %% =====================================================================
 \section{Interpreting test results}
@@ -1023,37 +887,6 @@ It does \textbf{not} tell you how big the effect is, whether it matters in pract
 \small
 Do not base conclusions only on whether $p$ crosses 0.05; report estimates, uncertainty and context.
 \end{exampleblock}
-\end{column}
-\end{columns}
-\end{frame}
-
-\begin{frame}[fragile]{Multiple testing}
-\begin{columns}[T]
-\begin{column}{0.54\textwidth}
-\begin{lstlisting}
-# 20 tests where H0 is TRUE in every case
-rng = np.random.default_rng(4)
-p = [stats.ttest_ind(rng.normal(0, 1, 30),
-                     rng.normal(0, 1, 30)).pvalue
-     for _ in range(20)]
-sum(np.array(p) < 0.05)
-\end{lstlisting}
-\begin{lstlisting}[style=out]
-3          # three "discoveries", all false
-\end{lstlisting}
-\small Repeating this 500 times: at least one false positive in \textbf{64\%} of studies;
-with Bonferroni ($\alpha/20$) only \textbf{3\%}.
-\end{column}
-\begin{column}{0.42\textwidth}
-\small
-\begin{itemize}
-  \item With $m$ independent tests at $\alpha$:
-  $P(\text{at least one false positive}) = 1-(1-\alpha)^m$; for $m = 20$ that is $0.64$.
-  \item \textbf{Bonferroni}: use $\alpha/m$ (simple, conservative).
-  \item \textbf{Benjamini--Hochberg}: controls the false discovery rate
-        (\code{stats.false\_discovery\_control}).
-  \item Pre-register the main hypothesis; avoid ``p-hacking''.
-\end{itemize}
 \end{column}
 \end{columns}
 \end{frame}
@@ -1093,11 +926,11 @@ $p = 0.028$, $n = 15$). The gain is modest and the CI is wide; a larger study wo
 \small
 \begin{itemize}
   \item \textbf{Sampling}: the design determines bias; $n$ determines precision ($\mathrm{SE} = \sigma/\sqrt n$).
-  \item \textbf{Point estimation}: judge estimators by bias, variance, MSE; MLE is a general recipe.
+  \item \textbf{Point estimation}: a good estimator has small bias and small variance.
   \item \textbf{Intervals}: estimate $\pm$ critical value $\times$ SE; bootstrap when no formula exists; 95\% refers to the \emph{procedure}.
-  \item \textbf{Testing}: $H_0$/$H_1$, $\alpha$ fixed in advance, p-value as evidence, Type I/II errors, power.
-  \item \textbf{Parametric} ($t$, ANOVA, $\chi^2$) vs \textbf{non-parametric} (ranks, permutations).
-  \item \textbf{Interpret}: effect size + CI + context; beware multiple testing.
+  \item \textbf{Testing}: $H_0$/$H_1$, $\alpha$ fixed in advance, p-value as evidence, Type I/II errors.
+  \item \textbf{Parametric} ($t$, ANOVA, $\chi^2$) vs \textbf{non-parametric} (rank-based) tests.
+  \item \textbf{Interpret}: effect size + CI + context, not just ``$p < 0.05$''.
 \end{itemize}
 \end{column}
 \begin{column}{0.46\textwidth}
@@ -1142,8 +975,7 @@ $\chi^2$ independence, Fisher & \code{chi2\_contingency(table)}, \code{fisher\_e
 Normality & \code{shapiro(x)}, \code{probplot(x, dist="norm")}\\
 Mann--Whitney, Wilcoxon & \code{mannwhitneyu(a, b)}, \code{wilcoxon(x, y)}\\
 Kruskal--Wallis & \code{kruskal(*groups)}\\
-Bootstrap, permutation & \code{bootstrap((x,), stat)}, \code{permutation\_test((a, b), stat)}\\
-Multiple testing (BH) & \code{false\_discovery\_control(pvalues)}\\
+Bootstrap CI & \code{bootstrap((x,), stat)}\\
 \bottomrule
 \end{tabular}
 \end{frame}

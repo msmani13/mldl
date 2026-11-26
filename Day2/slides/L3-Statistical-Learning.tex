@@ -1,136 +1,567 @@
 %% ================================================================
-%% MMTTP Teacher Training 2026 -- Day 2, Lecture 3
+%% MMTTP Teacher Training 2026 -- Day 2, Lecture L3
 %% Introduction to Statistical Learning
-%% SKELETON: section and frame titles only; content to be added.
-%% Compile: latexmk -pdf L3-Statistical-Learning.tex
+%% ~90 minutes.  Compile: latexmk -pdf L3-Statistical-Learning.tex
+%% Figures: figures/make_figures_day2.py    Lab: ../lab/L3-Lab.ipynb
 %% ================================================================
-\documentclass[10pt, aspectratio=169, hyperref={colorlinks=true,linkcolor=blue,urlcolor=blue}]{beamer}
-
-\usetheme[progressbar=frametitle]{metropolis}
-\usepackage{appendixnumberbeamer}
-\usepackage{booktabs}
-\usepackage{graphicx}
-\usepackage{xcolor}
-\usepackage{listings}
-\usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta,shapes.geometric}
-
-%% ---- Colours --------------------------------------------------------
-\definecolor{pyblue}{HTML}{306998}
-\definecolor{pyyellow}{HTML}{FFD43B}
-\definecolor{codebg}{HTML}{F7F7F4}
-\definecolor{codegreen}{HTML}{2F6F5E}
-\definecolor{codegrey}{HTML}{7C8296}
-\definecolor{codestr}{HTML}{A6802D}
-\definecolor{alertbg}{HTML}{FDF3E1}
-
-%% ---- Python listings ------------------------------------------------
-\lstdefinestyle{py}{
-  language=Python,
-  basicstyle=\scriptsize\ttfamily,
-  keywordstyle=\color{pyblue}\bfseries,
-  commentstyle=\color{codegrey}\itshape,
-  stringstyle=\color{codestr},
-  backgroundcolor=\color{codebg},
-  frame=single, rulecolor=\color{codebg!70!black},
-  showstringspaces=false, breaklines=true,
-  columns=fullflexible, keepspaces=true,
-  morekeywords={True,False,None,as,with,lambda,self},
-  xleftmargin=4pt, xrightmargin=4pt, aboveskip=4pt, belowskip=2pt,
-}
-\lstdefinestyle{out}{
-  basicstyle=\scriptsize\ttfamily\color{codegreen},
-  backgroundcolor=\color{white}, frame=leftline, rulecolor=\color{codegreen},
-  columns=fullflexible, keepspaces=true, breaklines=true,
-  xleftmargin=6pt, aboveskip=0pt, belowskip=2pt,
-}
-\lstset{style=py}
-
-%% ---- Little helpers -------------------------------------------------
-\newcommand{\code}[1]{\texttt{\color{pyblue}#1}}
-\newcommand{\tryit}[1]{%
-  \begin{alertblock}{Try it in the lab notebook}#1\end{alertblock}}
-\newcommand{\clock}[1]{\hfill{\footnotesize\color{codegrey}[#1]}}
-
-\setbeamercolor{block title alerted}{fg=white,bg=codestr}
-\setbeamercolor{block body alerted}{bg=alertbg}
-\setbeamercolor{block title}{fg=white,bg=pyblue}
-\setbeamercolor{block body}{bg=pyblue!6}
+\documentclass[10pt, aspectratio=169, hyperref={colorlinks=true,urlcolor=blue}]{beamer}
+\input{../../common/mmttp-preamble.tex}
+\newcommand{\E}{\mathbb{E}}
 
 \title{Introduction to Statistical Learning}
 \subtitle{MMTTP Teacher Training 2026 \quad$\cdot$\quad Day 2, Lecture 3}
 \date{2 December 2026}
-\author{Rishikesh Yadav}
-\institute{School of Mathematical and Statistical Sciences, IIT Mandi}
 
-\hypersetup{linkcolor=.}
 \begin{document}
-
 \maketitle
 
 \begin{frame}{Plan for the next 90 minutes}
+\begin{columns}[T]
+\begin{column}{0.58\textwidth}
+\footnotesize
+\begin{tabular}{@{}rl@{}}
+\toprule
+\textbf{min} & \textbf{Part}\\
+\midrule
+0--5   & Recap of Day 1 and today's goal\\
+5--20  & What is statistical learning?\\
+20--35 & Supervised learning overview\\
+35--50 & Overfitting, underfitting, bias--variance\\
+\multicolumn{2}{@{}l}{\color{codestr}\quad 5-minute break}\\
+55--70 & Model selection and evaluation\\
+70--87 & Regularisation: Ridge and Lasso\\
+87--90 & Wrap-up\\
+\bottomrule
+\end{tabular}
+\end{column}
+\begin{column}{0.38\textwidth}
+\begin{block}{By the end you can}
+\small
 \begin{itemize}
-  \item What is statistical learning? \hfill {\color{codegrey}[-- min]}
-  \item Assessing model accuracy \hfill {\color{codegrey}[-- min]}
-  \item Resampling for model assessment \hfill {\color{codegrey}[-- min]}
-  \item A first look at classification \hfill {\color{codegrey}[-- min]}
+  \item explain $Y = f(X) + \varepsilon$;
+  \item tell overfitting from underfitting;
+  \item use a train/test split and cross-validation;
+  \item fit Ridge and Lasso in \code{scikit-learn}.
 \end{itemize}
+\end{block}
+\end{column}
+\end{columns}
 \end{frame}
 
-\begin{frame}{Learning outcomes}
-By the end of this lecture you should be able to:
-\begin{enumerate}
-  \item \emph{(to be written)}
-\end{enumerate}
+\begin{frame}{From Day 1 to Day 2}
+\begin{columns}[c]
+\begin{column}{0.48\textwidth}
+\textbf{Day 1: statistical inference}
+\begin{itemize}\small
+  \item a model with a few parameters;
+  \item goal: \textbf{explain} (estimate, CI, test);
+  \item ``Is the mean tip different from 15\%?''
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{Day 2: statistical learning}
+\begin{itemize}\small
+  \item learn a function from data;
+  \item goal: \textbf{predict} new cases well;
+  \item ``What tip will the next customer leave?''
+\end{itemize}
+\end{column}
+\end{columns}
+\vspace{1em}
+\begin{exampleblock}{Same foundations}
+Sampling, estimation and uncertainty from Day 1 are exactly what makes prediction trustworthy.
+\end{exampleblock}
 \end{frame}
 
 %% =====================================================================
 \section{What is statistical learning?}
 
-\begin{frame}{Prediction vs inference}
-\emph{Content to be added.}
+\begin{frame}{The basic idea \clock{5--20 min}}
+\begin{columns}[c]
+\begin{column}{0.52\textwidth}
+We observe inputs $X = (X_1,\dots,X_p)$ and an output $Y$, and assume
+\[
+Y = f(X) + \varepsilon .
+\]
+\begin{itemize}\small
+  \item $f$: the unknown systematic relationship;
+  \item $\varepsilon$: random error we can never predict.
+\end{itemize}
+\textbf{Statistical learning} = a set of methods for estimating $f$ from data, giving $\hat f$.
+\end{column}
+\begin{column}{0.44\textwidth}
+\centering
+\begin{tikzpicture}[b/.style={draw=pyblue, fill=pyblue!8, rounded corners=3pt, minimum width=1.8cm, minimum height=0.8cm, font=\small, align=center}]
+  \node[b] (x) {inputs $X$\\ \scriptsize features};
+  \node[b, right=0.6cm of x, fill=pyyellow!50] (f) {$\hat f$\\ \scriptsize model};
+  \node[b, right=0.6cm of f] (y) {output $\hat Y$\\ \scriptsize prediction};
+  \draw[-{Latex}, thick] (x) -- (f); \draw[-{Latex}, thick] (f) -- (y);
+\end{tikzpicture}
+\vspace{0.6em}
+
+\small
+\textbf{Examples}
+\begin{itemize}
+  \item crop yield from rainfall, soil, fertiliser;
+  \item exam result from attendance and assignments;
+  \item disease risk from blood tests.
+\end{itemize}
+\end{column}
+\end{columns}
 \end{frame}
 
-\begin{frame}{Supervised and unsupervised learning}
-\emph{Content to be added.}
+\begin{frame}{Why estimate $f$? Prediction and inference}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{block}{Prediction}
+\small
+We only need good values of $\hat Y = \hat f(X)$ for new cases.
+$\hat f$ may be a ``black box''.\\[0.3em]
+\emph{Which students are at risk of failing?}
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{Inference}
+\small
+We want to \textbf{understand} how $Y$ changes with each $X_j$.
+$\hat f$ must be interpretable.\\[0.3em]
+\emph{How much does attendance affect marks?}
+\end{block}
+\end{column}
+\end{columns}
+\vspace{0.8em}
+\centering
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & \textbf{simple model} (linear) & \textbf{flexible model} (trees, KNN, \dots)\\
+\midrule
+interpretability & high & low\\
+can fit complex patterns & no & yes\\
+risk of overfitting & low & high\\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+\quickcheck{A hospital wants to know \emph{which factors} increase the risk of diabetes. Is this mainly prediction or inference?}{\textbf{Inference}: the goal is to understand the effect of each factor, so an interpretable model is preferred.}
+
+%% =====================================================================
+\section{Supervised learning overview}
+
+\begin{frame}[fragile]{Supervised learning \clock{20--35 min}}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+We learn from examples where the \textbf{answer is known}: pairs $(x_i, y_i)$, $i = 1,\dots,n$.
+\vspace{0.4em}
+
+\small
+\begin{tabular}{@{}p{2.1cm}p{4.3cm}@{}}
+\toprule
+\textbf{Regression} & $Y$ is a number: price, marks, rainfall\\
+\textbf{Classification} & $Y$ is a category: pass/fail, disease yes/no\\
+\bottomrule
+\end{tabular}
+\vspace{0.5em}
+
+\textbf{How good is $\hat f$?}
+\begin{itemize}
+  \item Regression: $\text{MSE} = \frac1n\sum (y_i - \hat y_i)^2$, or $R^2$.
+  \item Classification: accuracy = fraction correct.
+\end{itemize}
+\end{column}
+\begin{column}{0.44\textwidth}
+\begin{exampleblock}{Today's data set}
+\small
+\textbf{Diabetes} (built into \code{scikit-learn}):
+442 patients, 10 features (age, sex, BMI, blood pressure, 6 blood measurements); target =
+disease progression after one year.
+\end{exampleblock}
+\begin{lstlisting}
+from sklearn.datasets import load_diabetes
+data = load_diabetes(as_frame=True)
+X, y = data.data, data.target
+X.shape
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+(442, 10)
+\end{lstlisting}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{The \code{scikit-learn} recipe: three steps for every model}
+\begin{columns}[T]
+\begin{column}{0.55\textwidth}
+\begin{lstlisting}
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+
+# 1. split: train on 75%, keep 25% for testing
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=42)
+
+# 2. fit the model on the training data
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+# 3. predict and evaluate on unseen test data
+y_pred = model.predict(X_test)
+model.score(X_train, y_train), model.score(X_test, y_test)
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+(0.519, 0.485)      # R^2 on training and test data
+\end{lstlisting}
+\end{column}
+\begin{column}{0.41\textwidth}
+\small
+\begin{enumerate}
+  \item \textbf{Split}: the test set plays the role of ``new patients''.
+  \item \textbf{Fit}: \code{model.fit(X, y)} learns $\hat f$.
+  \item \textbf{Predict / score}: \code{.predict()}, \code{.score()} ($R^2$ for regression, accuracy for classification).
+\end{enumerate}
+\begin{block}{Teaching tip}
+Every \code{scikit-learn} model uses the same \code{fit} / \code{predict} interface, so students learn it once.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Training error vs test error}
+\begin{columns}[c]
+\begin{column}{0.5\textwidth}
+\begin{itemize}
+  \item \textbf{Training error}: on the data used to fit the model. It is \emph{optimistic}.
+  \item \textbf{Test error}: on new data. This is what we really care about.
+  \item The gap between them tells us whether the model \textbf{generalises}.
+\end{itemize}
+\end{column}
+\begin{column}{0.46\textwidth}
+\begin{alertblock}{Analogy for students}
+\small
+A student who memorises last year's question paper scores 100\% on it (training error 0)
+but may fail this year's exam (high test error).
+\end{alertblock}
+\end{column}
+\end{columns}
 \end{frame}
 
 %% =====================================================================
-\section{Assessing model accuracy}
+\section{Overfitting, underfitting and bias--variance}
 
-\begin{frame}{Training and test error}
-\emph{Content to be added.}
+\begin{frame}{Three models for the same data \clock{35--50 min}}
+\centering
+\includegraphics[width=\linewidth]{figures/L3_poly_fits.pdf}
+
+\small
+\begin{itemize}
+  \item 30 noisy points from a sine curve (dashed); polynomial fits of degree 1, 3 and 15.
+  \item \textbf{Underfitting} (degree 1): too simple; high training \emph{and} test error.
+  \item \textbf{Overfitting} (degree 15): chases the noise; lowest training error but higher test error.
+\end{itemize}
 \end{frame}
 
-\begin{frame}{Bias--variance trade-off}
-\emph{Content to be added.}
+\begin{frame}{Training and test error as complexity grows}
+\begin{columns}[c]
+\begin{column}{0.52\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/L3_train_test.pdf}
+\end{column}
+\begin{column}{0.44\textwidth}
+\small
+\begin{itemize}
+  \item Training error keeps \textbf{decreasing} as the model becomes more flexible.
+  \item Test error drops, then \textbf{rises} again.
+  \item The best model sits at the bottom of the test-error curve.
+\end{itemize}
+\begin{exampleblock}{Rule}
+Never choose a model by its training error.
+\end{exampleblock}
+\end{column}
+\end{columns}
 \end{frame}
+
+\begin{frame}{The bias--variance trade-off}
+\begin{columns}[c]
+\begin{column}{0.5\textwidth}
+\small
+Expected test error at a new point $x_0$:
+\[
+\E\big(y_0 - \hat f(x_0)\big)^2 = \underbrace{\text{Bias}^2}_{\text{too simple}} + \underbrace{\text{Variance}}_{\text{too flexible}} + \underbrace{\sigma^2}_{\text{noise}}
+\]
+\begin{itemize}
+  \item \textbf{Bias}: error from wrong assumptions (a line for a curve).
+  \item \textbf{Variance}: how much $\hat f$ changes with a different training sample.
+  \item Noise $\sigma^2$ cannot be removed.
+\end{itemize}
+\end{column}
+\begin{column}{0.46\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/L3_bias_variance.pdf}
+\end{column}
+\end{columns}
+\end{frame}
+
+\quickcheck{A model has training $R^2 = 0.99$ and test $R^2 = 0.40$. What is happening, and what would you try?}{\textbf{Overfitting} (high variance). Use a simpler model, more training data, or \textbf{regularisation} (later today).}
+
+\takeaways{
+  \item Judge models on \textbf{test} (unseen) data.
+  \item Underfitting = high bias; overfitting = high variance.
+  \item The best model balances the two: not too simple, not too flexible.
+}
+
+\breakslide{how to \textbf{choose} a model reliably (cross-validation), then \textbf{Ridge} and \textbf{Lasso}.}
 
 %% =====================================================================
-\section{Resampling for model assessment}
+\section{Model selection and evaluation}
 
-\begin{frame}{Validation set and k-fold cross-validation}
-\emph{Content to be added.}
+\begin{frame}{Train, validation and test data \clock{55--70 min}}
+\centering
+\begin{tikzpicture}[s/.style={draw=white, minimum height=0.8cm, font=\small, text=white}]
+  \node[s, fill=pyblue, minimum width=7.2cm] (tr) at (0,0) {training (60\%): fit models};
+  \node[s, fill=codegreen, minimum width=2.4cm, right=0cm of tr] (va) {validation (20\%)};
+  \node[s, fill=codestr, minimum width=2.4cm, right=0cm of va] (te) {test (20\%)};
+\end{tikzpicture}
+
+\vspace{0.8em}
+\begin{columns}[T]
+\begin{column}{0.32\textwidth}
+\begin{block}{Training set}\small learn the parameters of each candidate model.\end{block}
+\end{column}
+\begin{column}{0.32\textwidth}
+\begin{block}{Validation set}\small compare candidates; choose settings (degree, $\lambda$, depth, $k$).\end{block}
+\end{column}
+\begin{column}{0.32\textwidth}
+\begin{alertblock}{Test set}\small used \textbf{once}, at the very end, to report performance.\end{alertblock}
+\end{column}
+\end{columns}
+\vspace{0.6em}
+\small With small data a single validation split is noisy and wastes data. Solution: \textbf{cross-validation}.
 \end{frame}
+
+\begin{frame}{$k$-fold cross-validation}
+\begin{columns}[c]
+\begin{column}{0.55\textwidth}
+\centering
+\begin{tikzpicture}[c/.style={draw=white, minimum width=1.0cm, minimum height=0.48cm, font=\tiny, text=white}]
+  \foreach \r in {1,...,5} {
+    \node[font=\scriptsize, anchor=east] at (-0.6, -\r*0.55) {round \r};
+    \foreach \c in {1,...,5} {
+      \ifnum\c=\r \node[c, fill=codestr] at (\c*1.0-1, -\r*0.55) {validate};
+      \else \node[c, fill=pyblue] at (\c*1.0-1, -\r*0.55) {train}; \fi
+    }
+  }
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.41\textwidth}
+\small
+\begin{enumerate}
+  \item Split the training data into $k$ folds (often 5 or 10).
+  \item Fit on $k-1$ folds, evaluate on the remaining one.
+  \item Repeat $k$ times; \textbf{average} the $k$ scores.
+\end{enumerate}
+Every observation is used for validation exactly once.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Cross-validation in one line}
+\begin{columns}[T]
+\begin{column}{0.56\textwidth}
+\begin{lstlisting}
+from sklearn.model_selection import cross_val_score
+
+scores = cross_val_score(LinearRegression(),
+                         X_train, y_train, cv=5, scoring="r2")
+scores.round(3), scores.mean().round(3)
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+(array([0.529, 0.39 , 0.491, 0.611, 0.225]), 0.449)
+\end{lstlisting}
+\textbf{Choosing the polynomial degree by 5-fold CV} (sine data):
+\begin{lstlisting}[style=out]
+degree    1      3      5      9      15
+CV MSE  0.286  0.076  0.086  0.146  26.4
+\end{lstlisting}
+\end{column}
+\begin{column}{0.40\textwidth}
+\small
+\begin{itemize}
+  \item The five scores vary (0.23 to 0.61): one split alone could mislead.
+  \item CV picks \textbf{degree 3}, the model the test error also preferred, without touching the test set.
+\end{itemize}
+\begin{block}{Common metrics}
+\scriptsize
+Regression: MSE, RMSE, MAE, $R^2$.\\
+Classification: accuracy, confusion matrix (L4, L6).
+\end{block}
+\end{column}
+\end{columns}
+\tryit{Lab sections 1--3: train/test split, over- and underfitting with polynomials, choosing the degree by CV.}
+\end{frame}
+
+\quickcheck{Why must the test set not be used to choose the polynomial degree?}{The chosen model would be tuned to the test set, so its test score would be \textbf{too optimistic}. Choose with validation/CV; report the test score once.}
 
 %% =====================================================================
-\section{A first look at classification}
+\section{Regularisation: Ridge and Lasso}
 
-\begin{frame}{k-nearest neighbours}
-\emph{Content to be added.}
+\begin{frame}{Idea: penalise large coefficients \clock{70--87 min}}
+\begin{columns}[T]
+\begin{column}{0.54\textwidth}
+\small
+Least squares minimises $\text{RSS} = \sum_i (y_i - \beta_0 - \sum_j \beta_j x_{ij})^2$.
+With many features or a flexible model, the $\hat\beta_j$ can become huge: overfitting.
+
+\vspace{0.4em}
+\textbf{Regularisation} adds a penalty with tuning parameter $\lambda \ge 0$:
+\[
+\text{Ridge:}\ \ \text{RSS} + \lambda \sum_j \beta_j^2
+\qquad
+\text{Lasso:}\ \ \text{RSS} + \lambda \sum_j |\beta_j|
+\]
+\begin{itemize}
+  \item $\lambda = 0$: ordinary least squares.
+  \item larger $\lambda$: coefficients shrink towards 0 $\Rightarrow$ simpler model (more bias, less variance).
+\end{itemize}
+\end{column}
+\begin{column}{0.42\textwidth}
+\begin{block}{Ridge vs Lasso}
+\small
+\begin{tabular}{@{}p{1.1cm}p{3.7cm}@{}}
+Ridge & shrinks all coefficients; keeps every feature\\[0.3em]
+Lasso & shrinks and sets some exactly to \textbf{0}: automatic \textbf{feature selection}\\
+\end{tabular}
+\end{block}
+\begin{alertblock}{Always standardise first}
+\small The penalty treats all $\beta_j$ alike, so put features on the same scale (\code{StandardScaler}).
+\end{alertblock}
+\end{column}
+\end{columns}
 \end{frame}
 
-\begin{frame}{Confusion matrix and accuracy}
-\emph{Content to be added.}
+\begin{frame}[fragile]{Ridge and Lasso tame an overfitting model}
+\begin{columns}[T]
+\begin{column}{0.56\textwidth}
+\begin{lstlisting}
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import PolynomialFeatures, StandardScaler
+from sklearn.linear_model import Ridge, Lasso
+
+def poly15(reg):   # degree-15 polynomial + scaling + model
+    return make_pipeline(PolynomialFeatures(15, include_bias=False),
+                         StandardScaler(), reg)
+
+for reg in [LinearRegression(), Ridge(alpha=0.001), Lasso(alpha=0.001)]:
+    m = poly15(reg).fit(x_train, y_train)
+    # ... print test MSE and coefficient sizes
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+model          test MSE   largest |coef|   non-zero coefs
+OLS              0.142      140,074,598          15
+Ridge(0.001)     0.122              5.1          15
+Lasso(0.001)     0.123              4.1           5
+\end{lstlisting}
+\end{column}
+\begin{column}{0.40\textwidth}
+\small
+\begin{itemize}
+  \item Plain least squares: absurd coefficients (about $10^8$) and a worse test error.
+  \item A small penalty brings coefficients back to sensible sizes and \textbf{lowers the test error}.
+  \item Lasso keeps only 5 of the 15 terms.
+\end{itemize}
+\begin{block}{In \code{scikit-learn}}
+\small $\lambda$ is called \code{alpha}.
+\end{block}
+\end{column}
+\end{columns}
 \end{frame}
+
+\begin{frame}{Coefficient paths on the diabetes data}
+\centering
+\includegraphics[width=0.92\linewidth]{figures/L3_paths.pdf}
+
+\small
+Each line is one feature's coefficient as $\lambda$ grows. \textbf{Ridge} shrinks them all smoothly;
+\textbf{Lasso} drops them to zero one by one; the last survivors are the most important features
+(here \code{bmi} and \code{s5}).
+\end{frame}
+
+\begin{frame}[fragile]{Choosing $\lambda$ by cross-validation}
+\begin{columns}[T]
+\begin{column}{0.56\textwidth}
+\begin{lstlisting}
+from sklearn.linear_model import RidgeCV, LassoCV
+import numpy as np
+
+ridge = make_pipeline(StandardScaler(),
+                      RidgeCV(alphas=np.logspace(-3, 3, 50)))
+lasso = make_pipeline(StandardScaler(),
+                      LassoCV(cv=5, random_state=0))
+for m in [ridge, lasso]:
+    m.fit(X_train, y_train)
+    print(m[-1].alpha_.round(3), m.score(X_test, y_test).round(3))
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+1.526 0.486      # Ridge: chosen alpha, test R^2
+0.106 0.487      # Lasso
+\end{lstlisting}
+\begin{lstlisting}
+m = make_pipeline(StandardScaler(), Lasso(alpha=10)).fit(X_train, y_train)
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+non-zero: bmi 23.5, bp 9.3, s3 -5.6, s5 15.4    test R^2 = 0.478
+\end{lstlisting}
+\end{column}
+\begin{column}{0.40\textwidth}
+\small
+\begin{itemize}
+  \item \code{RidgeCV} / \code{LassoCV} try many $\lambda$ values and keep the best CV score.
+  \item Here test $R^2$ is close to plain regression (0.485): with only 10 features there is little overfitting.
+  \item A stronger Lasso keeps \textbf{4 of 10} features with almost the same accuracy: a simpler, more interpretable model.
+\end{itemize}
+\end{column}
+\end{columns}
+\tryit{Lab section 4: Ridge vs Lasso on the polynomial and diabetes data; choose $\lambda$ by CV.}
+\end{frame}
+
+\quickcheck{You have 200 students and 50 possible predictors of final marks, and you want to know which few matter. Ridge or Lasso?}{\textbf{Lasso}: it sets many coefficients exactly to zero, so it selects a small set of predictors. Ridge keeps all 50.}
+
+\takeaways{
+  \item Regularisation = least squares + a penalty on coefficient size.
+  \item Ridge shrinks; Lasso shrinks \emph{and} selects features.
+  \item Standardise features; choose $\lambda$ by cross-validation.
+}
+
+%% =====================================================================
+\section{Wrap-up}
 
 \begin{frame}{Summary}
-\emph{To be written.}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\small
+\begin{itemize}
+  \item Statistical learning estimates $f$ in $Y = f(X) + \varepsilon$ for \textbf{prediction} or \textbf{inference}.
+  \item Supervised learning: regression (numbers) and classification (categories).
+  \item \code{fit} / \code{predict} / \code{score} on a \textbf{train/test split}.
+  \item Underfitting (bias) vs overfitting (variance): look at \textbf{test} error.
+  \item Choose models and settings by \textbf{cross-validation}.
+  \item \textbf{Ridge} and \textbf{Lasso} control complexity with a penalty $\lambda$.
+\end{itemize}
+\end{column}
+\begin{column}{0.44\textwidth}
+\begin{block}{Next: L4}
+\small Linear regression in practice, and \textbf{decision trees} for regression and classification.
+\end{block}
+\begin{block}{Further reading}
+\scriptsize
+James, Witten, Hastie, Tibshirani \& Taylor, \emph{An Introduction to Statistical Learning with Applications in Python}, Ch.~2, 5, 6. Free at \url{https://www.statlearning.com}.
+\end{block}
+\end{column}
+\end{columns}
 \end{frame}
 
 \begin{frame}[standout]
 Questions?\\[1em]
-\normalsize Lab notebook: \texttt{L3-Lab.ipynb}
+\normalsize Now open Lab L3 in Google Colab:\\[0.3em]\footnotesize\href{https://colab.research.google.com/github/yadavrishikesh/MMTTP-teacher-training-2026/blob/main/Day2/lab/L3-Lab.ipynb}{\color{white}\texttt{github.com/yadavrishikesh/MMTTP-teacher-training-2026}}
 \end{frame}
 
 \end{document}
