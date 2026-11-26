@@ -1,0 +1,156 @@
+%% ================================================================
+%% MMTTP Teacher Training 2026 -- Day 3, Lecture 6
+%% Basic Introduction to Common Machine Learning Algorithms
+%% SKELETON: section and frame titles only; content to be added.
+%% Compile: latexmk -pdf L6-Common-ML-Algorithms.tex
+%% ================================================================
+\documentclass[10pt, aspectratio=169, hyperref={colorlinks=true,linkcolor=blue,urlcolor=blue}]{beamer}
+
+\usetheme[progressbar=frametitle]{metropolis}
+\usepackage{appendixnumberbeamer}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric}
+
+%% ---- Colours --------------------------------------------------------
+\definecolor{pyblue}{HTML}{306998}
+\definecolor{pyyellow}{HTML}{FFD43B}
+\definecolor{codebg}{HTML}{F7F7F4}
+\definecolor{codegreen}{HTML}{2F6F5E}
+\definecolor{codegrey}{HTML}{7C8296}
+\definecolor{codestr}{HTML}{A6802D}
+\definecolor{alertbg}{HTML}{FDF3E1}
+
+%% ---- Python listings ------------------------------------------------
+\lstdefinestyle{py}{
+  language=Python,
+  basicstyle=\scriptsize\ttfamily,
+  keywordstyle=\color{pyblue}\bfseries,
+  commentstyle=\color{codegrey}\itshape,
+  stringstyle=\color{codestr},
+  backgroundcolor=\color{codebg},
+  frame=single, rulecolor=\color{codebg!70!black},
+  showstringspaces=false, breaklines=true,
+  columns=fullflexible, keepspaces=true,
+  morekeywords={True,False,None,as,with,lambda,self},
+  xleftmargin=4pt, xrightmargin=4pt, aboveskip=4pt, belowskip=2pt,
+}
+\lstdefinestyle{out}{
+  basicstyle=\scriptsize\ttfamily\color{codegreen},
+  backgroundcolor=\color{white}, frame=leftline, rulecolor=\color{codegreen},
+  columns=fullflexible, keepspaces=true, breaklines=true,
+  xleftmargin=6pt, aboveskip=0pt, belowskip=2pt,
+}
+\lstset{style=py}
+
+%% ---- Little helpers -------------------------------------------------
+\newcommand{\code}[1]{\texttt{\color{pyblue}#1}}
+\newcommand{\tryit}[1]{%
+  \begin{alertblock}{Try it in the lab notebook}#1\end{alertblock}}
+\newcommand{\clock}[1]{\hfill{\footnotesize\color{codegrey}[#1]}}
+
+\setbeamercolor{block title alerted}{fg=white,bg=codestr}
+\setbeamercolor{block body alerted}{bg=alertbg}
+\setbeamercolor{block title}{fg=white,bg=pyblue}
+\setbeamercolor{block body}{bg=pyblue!6}
+
+\title{Basic Introduction to Common Machine Learning Algorithms}
+\subtitle{MMTTP Teacher Training 2026 \quad$\cdot$\quad Day 3, Lecture 6}
+\date{3 December 2026}
+\author{Rishikesh Yadav}
+\institute{School of Mathematical and Statistical Sciences, IIT Mandi}
+
+\hypersetup{linkcolor=.}
+\begin{document}
+
+\maketitle
+
+\begin{frame}{Plan for the next 90 minutes}
+\begin{itemize}
+  \item Linear models \hfill {\color{codegrey}[-- min]}
+  \item Tree-based methods \hfill {\color{codegrey}[-- min]}
+  \item Distance and margin based methods \hfill {\color{codegrey}[-- min]}
+  \item Unsupervised learning \hfill {\color{codegrey}[-- min]}
+  \item Neural networks \hfill {\color{codegrey}[-- min]}
+  \item Choosing an algorithm \hfill {\color{codegrey}[-- min]}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Learning outcomes}
+By the end of this lecture you should be able to:
+\begin{enumerate}
+  \item \emph{(to be written)}
+\end{enumerate}
+\end{frame}
+
+%% =====================================================================
+\section{Linear models}
+
+\begin{frame}{Logistic regression}
+\emph{Content to be added.}
+\end{frame}
+
+\begin{frame}{Ridge and lasso}
+\emph{Content to be added.}
+\end{frame}
+
+%% =====================================================================
+\section{Tree-based methods}
+
+\begin{frame}{Decision trees}
+\emph{Content to be added.}
+\end{frame}
+
+\begin{frame}{Random forests and gradient boosting}
+\emph{Content to be added.}
+\end{frame}
+
+%% =====================================================================
+\section{Distance and margin based methods}
+
+\begin{frame}{k-nearest neighbours}
+\emph{Content to be added.}
+\end{frame}
+
+\begin{frame}{Support vector machines}
+\emph{Content to be added.}
+\end{frame}
+
+%% =====================================================================
+\section{Unsupervised learning}
+
+\begin{frame}{k-means clustering}
+\emph{Content to be added.}
+\end{frame}
+
+\begin{frame}{Principal component analysis}
+\emph{Content to be added.}
+\end{frame}
+
+%% =====================================================================
+\section{Neural networks}
+
+\begin{frame}{A first look at neural networks}
+\emph{Content to be added.}
+\end{frame}
+
+%% =====================================================================
+\section{Choosing an algorithm}
+
+\begin{frame}{Comparison on a common data set}
+\emph{Content to be added.}
+\end{frame}
+
+\begin{frame}{Summary}
+\emph{To be written.}
+\end{frame}
+
+\begin{frame}[standout]
+Questions?\\[1em]
+\normalsize Lab notebook: \texttt{L6-Lab.ipynb}
+\end{frame}
+
+\end{document}
