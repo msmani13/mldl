@@ -5,8 +5,6 @@
 | File | What it is |
 |---|---|
 | `slides/L1-Python-for-Statistics.pdf` | Slides (Beamer, 16:9) |
-| `slides/L1-Python-for-Statistics.tex` | LaTeX source — compile with `latexmk -pdf L1-Python-for-Statistics.tex` |
-| `slides/figures/make_figures.py` | Regenerates the three figures (`clt.pdf`, `hist.pdf`, `four.pdf`) |
 | `lab/L1-Python-Lab.ipynb` [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/yadavrishikesh/MMTTP-teacher-training-2026/blob/main/Day1/lab/L1-Python-Lab.ipynb) | Lab notebook for Google Colab: exercises with hidden solutions |
 | `lab/tips.csv` | Data set used in the lab (offline fallback; the notebook loads it from the web) |
 
@@ -21,8 +19,6 @@ Solutions are hidden in Colab (form view): double-click a "Solution" cell to rev
 | File | What it is |
 |---|---|
 | `slides/L2-Statistical-Inference.pdf` | Slides (Beamer, 16:9) |
-| `slides/L2-Statistical-Inference.tex` | LaTeX source — `latexmk -pdf L2-Statistical-Inference.tex` |
-| `slides/figures/make_figures_L2.py` | Regenerates the L2 figures (needs numpy, scipy, matplotlib) |
 | `lab/L2-Lab.ipynb` [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/yadavrishikesh/MMTTP-teacher-training-2026/blob/main/Day1/lab/L2-Lab.ipynb) | Lab notebook: short exercises with hidden solutions |
 
 Timing plan: 0–5 what is inference · 5–20 population, sample, sampling · 20–33 point estimation ·

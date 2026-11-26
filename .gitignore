@@ -14,3 +14,8 @@ __pycache__/
 .ipynb_checkpoints/
 # macOS
 .DS_Store
+
+# Keep sources local; the repository holds only slide PDFs and lab notebooks
+*.tex
+common/
+**/slides/figures/

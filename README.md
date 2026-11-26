@@ -25,16 +25,10 @@ Every deck follows the same rhythm so participants always know where they are:
 
 ## Layout
 ```
-common/mmttp-preamble.tex   shared Beamer style (theme, colours, roadmap, quick checks, break slide)
-DayN/slides/                LN-*.tex, LN-*.pdf, figures/ (+ make_figures_*.py)
-DayN/lab/                   LN-Lab.ipynb (+ data)
+DayN/slides/   LN-*.pdf  (lecture slides)
+DayN/lab/      LN-Lab.ipynb (+ data)
 ```
 
 ## Using the lab notebooks
 Click an **Open in Colab** badge: the notebook opens directly in Google Colab, with nothing to install.
 Use *File → Save a copy in Drive* to keep your own edits. Data sets are built into scikit-learn or loaded from the web.
-
-## Building the slides
-```bash
-cd Day2/slides && latexmk -pdf L3-Statistical-Learning.tex
-```
